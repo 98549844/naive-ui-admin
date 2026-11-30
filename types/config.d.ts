@@ -52,8 +52,13 @@ export interface GlobConfig {
   shortName: string;
   urlPrefix?: string;
   uploadUrl?: string;
-  useMock: boolean;
   fileUrl?: string;
+}
+
+export interface LocalConfig {
+  // 生产环境开启 mock
+  useMock: boolean;
+  // 打印 mock 请求信息
   loggerMock: boolean;
 }
 
@@ -71,7 +76,7 @@ export interface GlobEnvConfig {
   // 文件前缀地址
   VITE_GLOB_FILE_URL?: string;
   // 开启 mock
-  VITE_USE_MOCK: boolean;
+  VITE_USE_MOCK: string;
   // 是否开启控制台打印 mock 请求信息
-  VITE_LOGGER_MOCK: boolean;
+  VITE_LOGGER_MOCK: string;
 }
