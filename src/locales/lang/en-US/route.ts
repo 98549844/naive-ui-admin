@@ -3,6 +3,9 @@
  * Keys must match meta.title in src/router/modules
  */
 export default {
+  ace_index: 'Index',
+  ace_introduction: 'Introduction',
+  ace_features: 'Ace Features',
   dashboard: 'Dashboard',
   dashboard_console: 'Console',
   dashboard_workplace: 'Workplace',

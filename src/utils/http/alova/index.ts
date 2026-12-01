@@ -2,6 +2,7 @@ import { createAlova } from 'alova';
 import VueHook from 'alova/vue';
 import adapterFetch from 'alova/fetch';
 import { createAlovaMockAdapter } from '@alova/mock';
+import { h, ref } from 'vue';
 import { isString } from 'lodash-es';
 import mocks from './mocks';
 import { useUser } from '@/store/modules/user';
@@ -14,6 +15,12 @@ import { isUrl } from '@/utils';
 const { apiUrl, urlPrefix } = useGlobSetting();
 
 const { useMock, loggerMock } = useLocalSetting();
+
+/**
+ * 会话失效提示的全局状态: 并发请求会一起 401, 只能弹一个弹窗、开一个倒计时。
+ */
+let sessionExpiring = false;
+let countdownTimer: ReturnType<typeof setInterval> | null = null;
 
 // mock 数据（faker + mockjs，约 0.5MB）只在 VITE_USE_MOCK=true 时才进入产物。
 // 该值由 Vite 在构建期静态替换，因此关闭时整段会被摇掉，
@@ -117,16 +124,52 @@ export const Alova = createAlova({
       if (res.code === 401 || res.code === 912) {
         storage.clear();
         if (window.location.pathname !== LoginPath) {
-          Modal?.warning({
-            title: '提示',
-            content: '登录身份已失效，请重新登录!',
-            okText: '确定',
-            closable: false,
-            maskClosable: false,
-            onOk: async () => {
-              window.location.href = LoginPath;
-            },
-          });
+          // 会话失效要让用户知道发生了什么: 弹窗 + 10 秒倒计时, 倒计时结束自动跳登录页;
+          // 点「立即登录」/关掉浏览器标签前都不用等。并发请求同时 401 时只开一个倒计时。
+          Modal?.destroyAll?.();
+          if (!sessionExpiring) {
+            sessionExpiring = true;
+            const countdown = ref(10);
+            const redirectToLogin = () => {
+              if (countdownTimer) {
+                clearInterval(countdownTimer);
+                countdownTimer = null;
+              }
+              const redirect = encodeURIComponent(
+                window.location.pathname + window.location.search
+              );
+              window.location.replace(`${LoginPath}?redirect=${redirect}`);
+            };
+            countdownTimer = setInterval(() => {
+              countdown.value -= 1;
+              if (countdown.value <= 0) {
+                redirectToLogin();
+              }
+            }, 1000);
+            Modal?.warning({
+              title: '提示',
+              // content 用渲染函数, 才能把每秒变化的秒数显示出来
+              content: () =>
+                h('div', { style: 'line-height: 1.8' }, [
+                  h('div', '登录身份已失效，请重新登录！'),
+                  h(
+                    'div',
+                    { style: 'margin-top: 8px; color: #808695' },
+                    `${countdown.value} 秒后自动跳转到登录页`
+                  ),
+                ]),
+              okText: '立即登录',
+              closable: false,
+              maskClosable: false,
+              onOk: redirectToLogin,
+              onClose: () => {
+                if (countdownTimer) {
+                  clearInterval(countdownTimer);
+                  countdownTimer = null;
+                }
+              },
+            });
+          }
         }
         throw new Error(message);
       }

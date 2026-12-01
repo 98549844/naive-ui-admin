@@ -3,6 +3,9 @@
  * key 与 src/router/modules 中的 meta.title 保持一致
  */
 export default {
+  ace_index: 'Index',
+  ace_introduction: 'Introduction',
+  ace_features: 'Ace功能介绍',
   dashboard: 'Dashboard',
   dashboard_console: '主控台',
   dashboard_workplace: '工作台',

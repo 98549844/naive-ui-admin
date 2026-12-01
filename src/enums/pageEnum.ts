@@ -6,9 +6,8 @@ export enum PageEnum {
   REDIRECT = '/redirect',
   REDIRECT_NAME = 'Redirect',
   // 首页
-  BASE_HOME = '/dashboard',
-  //首页跳转默认路由
-  BASE_HOME_REDIRECT = '/dashboard/console',
+  // 与旧 Ace Application 一致: 登录后落在 Index 页, 不是 naive 的 dashboard console
+  BASE_HOME = '/index',
   // 错误
   ERROR_PAGE_NAME = 'ErrorPage',
 }

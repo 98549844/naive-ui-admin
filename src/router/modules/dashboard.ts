@@ -24,7 +24,6 @@ const routes: Array<RouteRecordRaw> = [
         meta: {
           title: 'route.dashboard_console',
           permissions: ['dashboard_console'],
-          affix: true,
         },
         component: () => import('@/views/dashboard/console/console.vue'),
       },

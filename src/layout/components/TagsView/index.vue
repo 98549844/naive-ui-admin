@@ -459,7 +459,7 @@
 
       function handleContextMenu(e, item) {
         e.preventDefault();
-        isCurrent.value = PageEnum.BASE_HOME_REDIRECT === item.path;
+        isCurrent.value = PageEnum.BASE_HOME === item.path;
         state.showDropdown = false;
         nextTick().then(() => {
           state.showDropdown = true;
