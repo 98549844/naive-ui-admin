@@ -1,0 +1,101 @@
+import { Alova } from '@/utils/http/alova/index';
+
+/**
+ * 认证相关的接口契约。
+ * <p>
+ * 全部指向前端的 /naive/** 出口（后端 LoginNaiveController），
+ * 返回体是项目统一的 RespResult：拦截器已把 data 解包出来，所以这里的返回值就是业务对象。
+ */
+
+export interface LoginParams {
+  username: string;
+  password: string;
+  rememberMe?: boolean;
+  deviceType?: string;
+  preUri?: string;
+}
+
+export interface PermissionItem {
+  label: string;
+  value: string;
+}
+
+export interface CurrentUser {
+  userId: number;
+  userAccount: string;
+  /** 展示名（昵称） */
+  username: string;
+  realName: string;
+  email?: string;
+  /** 角色组，如 "[ADMIN]" */
+  roleGroup?: string;
+  /** 头像地址，可能为空串 */
+  avatar: string;
+  desc?: string;
+  roles: string[];
+  permissions: PermissionItem[];
+  /** 仅登录接口返回，admin_info 不带 */
+  token?: string;
+  preUri?: string;
+}
+
+/** 登录：JSON body {username, password, rememberMe} */
+export function loginApi(data: LoginParams) {
+  return Alova.Post<CurrentUser>('/naive/login', data, {
+    meta: { showError: false },
+  });
+}
+
+/** 当前用户：naive 的 getInfo() 依赖这个结构 */
+export function getUserInfoApi() {
+  return Alova.Get<CurrentUser>('/naive/admin_info');
+}
+
+/** 登出 */
+export function logoutApi() {
+  return Alova.Post<null>('/naive/logout');
+}
+
+/**
+ * 找回密码：给注册邮箱发重置邮件。
+ * 后端 /naive/password/reset 复用旧 ResetPasswordController 的发信逻辑，
+ * 失败原因（Email not registered / Fail to send reset mail）走 message 返回，这里不弹全局提示。
+ */
+export function resetPasswordApi(email: string) {
+  return Alova.Post<string>('/naive/password/reset', { email }, {
+    meta: { showError: false },
+  });
+}
+
+export interface RegisterParams {
+  email: string;
+  userAccount: string;
+  password: string;
+  confirmPassword: string;
+}
+
+/**
+ * 注册：后端 /naive/register 复用旧 RegistrationController 的校验与落库语义。
+ * 校验失败原因（User exist / Password not match ...）走 message 返回，不弹全局提示。
+ */
+export function registerApi(data: RegisterParams) {
+  return Alova.Post<string>('/naive/register', data, {
+    meta: { showError: false },
+  });
+}
+
+/** 微信注册：获取授权二维码（后端未配置微信时返回业务失败 + 提示文案） */
+export function wechatQrcodeApi() {
+  return Alova.Get<{ state: string; qrCode: string; authorizeUrl: string; expiresIn: number }>(
+    '/rest/ace/wechat/qrcode',
+    { meta: { showError: false } }
+  );
+}
+
+/** 微信注册：按 state 轮询授权进度 */
+export function wechatStatusApi(state: string) {
+  return Alova.Get<{ status: string; message?: string; redirectUrl?: string }>('/rest/ace/wechat/status', {
+    params: { state },
+    meta: { showError: false },
+  });
+}

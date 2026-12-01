@@ -76,7 +76,6 @@
 
 <script lang="ts">
   import { defineComponent, reactive, toRefs } from 'vue';
-  import { ResultEnum } from '@/enums/httpEnum';
   import recharge from './Recharge.vue';
   import {
     LockOutlined,
@@ -144,12 +143,14 @@
           ...state.loginParams,
         };
         state.loginLoading = true;
-        const { code, message } = await userStore.login(params);
-        if (code === ResultEnum.SUCCESS) {
+        try {
+          // 锁屏解锁走的是同一套后端登录：成功后 store 会自动刷新 token 与用户信息
+          await userStore.login(params);
           onLockLogin(false);
           useScreenLock.setLock(false);
-        } else {
-          state.errorMsg = message;
+          state.isLoginError = false;
+        } catch (e: any) {
+          state.errorMsg = e?.message || '密码错误';
           state.isLoginError = true;
         }
         state.loginLoading = false;

@@ -86,6 +86,27 @@ export const useAsyncRouteStore = defineStore({
       // 设置需要缓存的组件
       this.keepAliveComponents = compNames;
     },
+    /**
+     * 登出后清空动态路由状态。
+     * <p>
+     * 不清理会导致下一次登录时守卫看到 isDynamicRouteAdded=true 直接放行，
+     * 既不拉 getInfo 也不生成菜单；切账号后菜单还停留在上一个用户。
+     */
+    reset(router?: any) {
+      if (router) {
+        this.routersAdded.forEach((route) => {
+          const name = route?.name;
+          if (name && router.hasRoute(name)) {
+            router.removeRoute(name);
+          }
+        });
+      }
+      this.menus = [];
+      this.routers = constantRouter;
+      this.routersAdded = [];
+      this.keepAliveComponents = [];
+      this.isDynamicRouteAdded = false;
+    },
     async generateRoutes(data) {
       let accessedRouters;
       const permissionsList = data.permissions ?? [];

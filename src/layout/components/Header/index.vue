@@ -140,6 +140,7 @@
   import { AsideMenu } from '@/layout/components/Menu';
   import { RedirectName } from '@/router/constant';
   import { useScreenLockStore } from '@/store/modules/screenLock';
+  import { useAsyncRouteStore } from '@/store/modules/asyncRoute';
   import { useUserStore } from '@/store/modules/user';
   import { TABS_ROUTES } from '@/store/mutation-types';
   import { NDialogProvider, useDialog, useMessage } from 'naive-ui';
@@ -265,20 +266,28 @@
           content: t('layout.header.logoutTip'),
           positiveText: t('common.confirm'),
           negativeText: t('common.cancel'),
-          onPositiveClick: () => {
-            userStore.logout().then(() => {
-              message.success(t('layout.header.logoutSuccess'));
-              // 移除标签页
-              localStorage.removeItem(TABS_ROUTES);
-              router
-                .replace({
-                  name: 'Login',
-                  query: {
-                    redirect: route.fullPath,
-                  },
-                })
-                .finally(() => location.reload());
-            });
+          onPositiveClick: async () => {
+            // 关掉确认框再跳，避免弹窗在登录页上残留一帧
+            dialog.destroyAll();
+            await userStore.logout();
+            message.success(t('layout.header.logoutSuccess'));
+            // 移除标签页
+            localStorage.removeItem(TABS_ROUTES);
+            // 清空动态路由，否则下次登录守卫会认为路由已注册而不重新拉菜单
+            const asyncRouteStore = useAsyncRouteStore();
+            asyncRouteStore.reset(router);
+            // 不用 location.reload：reload 会在跳转过程中重绘出半个页面（卡片被压成一条竖线），
+            // 而且会闪一下登录页；改成纯 SPA 跳转，状态已在上面手动清干净
+            router
+              .replace({
+                name: 'Login',
+                query: {
+                  redirect: route.fullPath,
+                },
+              })
+              .catch(() => {
+                // 路由跳转被中断时不阻塞登出流程
+              });
           },
           onNegativeClick: () => {},
         });

@@ -1,23 +1,25 @@
 import { defineStore } from 'pinia';
 import { store } from '@/store';
 import { ACCESS_TOKEN, CURRENT_USER, IS_SCREENLOCKED } from '@/store/mutation-types';
-import { ResultEnum } from '@/enums/httpEnum';
 
-import { getUserInfo as getUserInfoApi, login } from '@/api/system/user';
+import { getUserInfoApi, loginApi, logoutApi } from '@/api/auth';
+import type { CurrentUser, LoginParams, PermissionItem } from '@/api/auth';
 import { storage } from '@/utils/Storage';
 
-export type UserInfoType = {
-  // TODO: add your own data
-  username: string;
-  email: string;
-};
+/**
+ * 当前用户信息。
+ * 后端 /naive/admin_info 的形状见 src/api/auth.ts 的 CurrentUser，
+ * 这里保留 Record 兜底，避免上个版本存进 localStorage 的旧结构在读取时报类型错。
+ */
+export type UserInfoType = Partial<CurrentUser> & Record<string, any>;
 
 export interface IUserState {
   token: string;
   username: string;
   welcome: string;
   avatar: string;
-  permissions: any[];
+  permissions: PermissionItem[];
+  roles: string[];
   info: UserInfoType;
 }
 
@@ -29,6 +31,7 @@ export const useUserStore = defineStore({
     welcome: '',
     avatar: '',
     permissions: [],
+    roles: [],
     info: storage.get(CURRENT_USER, {}),
   }),
   getters: {
@@ -41,11 +44,18 @@ export const useUserStore = defineStore({
     getNickname(): string {
       return this.username;
     },
-    getPermissions(): [any][] {
+    getPermissions(): PermissionItem[] {
       return this.permissions;
+    },
+    getRoles(): string[] {
+      return this.roles;
     },
     getUserInfo(): UserInfoType {
       return this.info;
+    },
+    /** ADMIN 门控：旧页面用 currentUser.roleGroup.contains('ADMIN') 判断 */
+    isAdmin(): boolean {
+      return this.roles.some((role) => role.toUpperCase().includes('ADMIN'));
     },
   },
   actions: {
@@ -55,46 +65,50 @@ export const useUserStore = defineStore({
     setAvatar(avatar: string) {
       this.avatar = avatar;
     },
-    setPermissions(permissions) {
+    setPermissions(permissions: PermissionItem[]) {
       this.permissions = permissions;
     },
     setUserInfo(info: UserInfoType) {
       this.info = info;
-    },
-    // 登录
-    async login(params: any) {
-      const response = await login(params);
-      const { result, code } = response;
-      if (code === ResultEnum.SUCCESS) {
-        const ex = 7 * 24 * 60 * 60;
-        storage.set(ACCESS_TOKEN, result.token, ex);
-        storage.set(CURRENT_USER, result, ex);
-        storage.set(IS_SCREENLOCKED, false);
-        this.setToken(result.token);
-        this.setUserInfo(result);
-      }
-      return response;
+      this.username = info.username || info.userAccount || '';
+      this.roles = info.roles || [];
     },
 
-    // 获取用户信息
-    async getInfo() {
-      const data = await getUserInfoApi();
-      const { result } = data;
-      if (result.permissions && result.permissions.length) {
-        const permissionsList = result.permissions;
-        this.setPermissions(permissionsList);
-        this.setUserInfo(result);
-      } else {
-        throw new Error('getInfo: permissionsList must be a non-null array !');
-      }
-      this.setAvatar(result.avatar);
+    /** 登录：成功后持久化 token 与用户信息，并返回后端给的完整对象（含 token） */
+    async login(params: LoginParams): Promise<CurrentUser> {
+      const result = await loginApi(params);
+      const ex = 7 * 24 * 60 * 60;
+      storage.set(ACCESS_TOKEN, result.token, ex);
+      storage.set(CURRENT_USER, result, ex);
+      storage.set(IS_SCREENLOCKED, false);
+      this.setToken(result.token || '');
+      this.setUserInfo(result);
+      this.setPermissions(result.permissions || []);
+      this.setAvatar(result.avatar || '');
       return result;
     },
 
-    // 登出
+    /** 拉取当前用户（路由守卫每次刷新页面都会调用） */
+    async getInfo(): Promise<CurrentUser> {
+      const result = await getUserInfoApi();
+      // 后端在 RBAC 补齐前只给最小权限集；为空也不要抛错，否则整站进不去
+      this.setPermissions(result.permissions || []);
+      this.setUserInfo(result);
+      this.setAvatar(result.avatar || '');
+      return result;
+    },
+
+    /** 登出：先通知后端注销 sa-token，再清本地状态（后端失败不阻塞前端登出） */
     async logout() {
+      try {
+        await logoutApi();
+      } catch {
+        // 忽略：会话本来就失效时也会走到这里
+      }
       this.setPermissions([]);
-      this.setUserInfo({ username: '', email: '' });
+      this.setUserInfo({});
+      this.setToken('');
+      this.setAvatar('');
       storage.remove(ACCESS_TOKEN);
       storage.remove(CURRENT_USER);
     },

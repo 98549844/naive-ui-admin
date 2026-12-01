@@ -66,9 +66,10 @@ export const Alova = createAlova({
   beforeRequest(method) {
     const userStore = useUser();
     const token = userStore.getToken;
-    // 添加 token 到请求头
+    // 后端 sa-token 的 token-name 是 satoken：请求头必须用这个键，否则认不到登录态。
+    // 同时保留 cookie 兜底（同域部署时 sa-token 自己写 cookie）。
     if (!method.meta?.ignoreToken && token) {
-      method.config.headers['token'] = token;
+      method.config.headers['satoken'] = token;
     }
     // 处理 api 请求前缀
     const isUrlStr = isUrl(method.url as string);
@@ -87,42 +88,60 @@ export const Alova = createAlova({
       if (method.meta?.isReturnNativeResponse) {
         return res;
       }
-      // 请根据自身情况修改数据结构
-      const { message, code, result } = res;
+      // 非 JSON 契约（裸字符串 / 裸 boolean 等）直接原样返回，交给对应 api 文件自己解释
+      if (res === null || res === undefined || typeof res !== 'object') {
+        return res;
+      }
 
-      // 不进行任何处理，直接返回
-      // 用于需要直接获取 code、result、 message 这些信息时开启
+      // 后端 RespResult = {ok, code, message, data}；业务失败同样是 HTTP 200 + ok:false，
+      // 所以判定必须看 ok/code，而不是 HTTP 状态码。
+      const ok = res.ok === true || res.code === ResultEnum.SUCCESS;
+
+      // 不进行任何处理，直接返回 data（用于需要直接取 code/message 的少数场景）
       if (method.meta?.isTransformResponse === false) {
-        return res.data;
+        return ok ? res.data : res;
       }
 
       // @ts-expect-error 全局挂载的 naive-ui discrete api
       const Message = window.$message;
       // @ts-expect-error 全局挂载的 naive-ui discrete api
       const Modal = window.$dialog;
-
       const LoginPath = PageEnum.BASE_LOGIN;
-      if (ResultEnum.SUCCESS === code) {
-        return result;
+
+      if (ok) {
+        return res.data;
       }
-      // 需要登录
-      if (code === 912) {
-        Modal?.warning({
-          title: '提示',
-          content: '登录身份已失效，请重新登录!',
-          okText: '确定',
-          closable: false,
-          maskClosable: false,
-          onOk: async () => {
-            storage.clear();
-            window.location.href = LoginPath;
-          },
-        });
-      } else {
-        // 可按需处理错误 一般情况下不是 912 错误，不一定需要弹出 message
-        Message?.error(message);
+
+      const message = res.message || '请求失败';
+      // 401：后端「未登录 / 会话失效」；912：naive 老约定，兼容保留
+      if (res.code === 401 || res.code === 912) {
+        storage.clear();
+        if (window.location.pathname !== LoginPath) {
+          Modal?.warning({
+            title: '提示',
+            content: '登录身份已失效，请重新登录!',
+            okText: '确定',
+            closable: false,
+            maskClosable: false,
+            onOk: async () => {
+              window.location.href = LoginPath;
+            },
+          });
+        }
         throw new Error(message);
       }
+
+      // 默认弹全局错误提示；登录这类要自己展示错误的接口用 meta.showError=false 关掉
+      if (method.meta?.showError !== false) {
+        Message?.error(message);
+      }
+      throw new Error(message);
+    },
+    onError: (error) => {
+      // @ts-expect-error 全局挂载的 naive-ui discrete api
+      const Message = window.$message;
+      Message?.error(error?.message || '网络异常，请稍后重试');
+      throw error;
     },
   },
 });
