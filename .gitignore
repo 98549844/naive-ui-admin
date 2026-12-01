@@ -28,3 +28,6 @@ pnpm-debug.log*
 *.sln
 *.sw?
 /components.d.ts
+
+naive-ui-admin.iml
+package-lock.json
