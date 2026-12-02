@@ -8,6 +8,7 @@ export default {
   ace_features: 'Ace Features',
   ai: 'AI',
   ai_minimax: 'MiniMax',
+  calendar: 'Calendar',
   dashboard: 'Dashboard',
   dashboard_console: 'Console',
   dashboard_workplace: 'Workplace',

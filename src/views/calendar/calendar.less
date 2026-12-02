@@ -1,0 +1,411 @@
+/* 日历页：按旧 ace/modules/calendar/calendar.html + Ace 主题还原 */
+
+.ace-calendar {
+    padding: 10px 16px 0;
+    background: #fff;
+
+    .page-header {
+        margin: 0 0 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px dotted #e2e2e2;
+
+        .page-title {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 300;
+            color: #4e6ef2;
+
+            small {
+            margin-left: 6px;
+                font-size: 13px;
+                font-weight: 400;
+                color: #8b94a3;
+            }
+        }
+    }
+
+    .calendar-search {
+        margin-bottom: 10px;
+
+        .search-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #5b6474;
+        }
+    }
+
+    .calendar-body {
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+    }
+
+    .calendar-main {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .calendar-canvas {
+        font-size: 14px;
+    }
+
+    .calendar-side {
+        flex: 0 0 260px;
+        padding-top: 6px;
+
+        .side-title {
+            margin-bottom: 10px;
+            font-size: 16px;
+            font-weight: 400;
+            color: #4e6ef2;
+        }
+    }
+
+    .external-events {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .external-event {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 8px;
+        border-radius: 2px;
+        color: #fff;
+        font-size: 13px;
+        cursor: move;
+        user-select: none;
+
+        .drag-ico {
+            opacity: 0.9;
+        }
+    }
+
+    .remove-check {
+        margin-top: 10px;
+        font-size: 13px;
+    }
+
+    /* 旧页 label 配色（Bootstrap3 语义色 + Ace 补充色） */
+    .label-grey {
+        background-color: #a0a0a0;
+        border-color: #a0a0a0;
+        color: #fff;
+    }
+
+    .label-success {
+        background-color: #82af6f;
+        border-color: #82af6f;
+        color: #fff;
+    }
+
+    .label-danger,
+    .label-important {
+        background-color: #d15b47;
+        border-color: #d15b47;
+        color: #fff;
+    }
+
+    .label-purple {
+        background-color: #9588ca;
+        border-color: #9588ca;
+        color: #fff;
+    }
+
+    .label-yellow {
+        background-color: #f3c945;
+        border-color: #f3c945;
+        color: #fff;
+    }
+
+    .label-pink {
+        background-color: #d16e8d;
+        border-color: #d16e8d;
+        color: #fff;
+    }
+
+    .label-info {
+        background-color: #3a87ad;
+        border-color: #3a87ad;
+        color: #fff;
+    }
+
+}
+
+/* ---------------- FullCalendar 主题微调（对齐旧页） ---------------- */
+.ace-calendar .fc {
+    .fc-toolbar-title {
+        color: #4e6ef2;
+        font-weight: 400;
+    }
+
+    .fc-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .fc-highlight {
+        background: darkgray !important;
+    }
+
+    /* 旧页给今天加了淡黄色底 */
+    .fc-day-today {
+        background: #fff9e6 !important;
+    }
+
+    /* 事件条沿用 label 类，字体跟旧页一致 */
+    .fc-event {
+        border: none;
+        color: #fff;
+        font-size: 12px;
+        cursor: pointer;
+    }
+}
+
+/* 窄屏时右侧 Draggable events 落到日历下方，避免挤压月视图 */
+@media (max-width: 1100px) {
+    .ace-calendar .calendar-body {
+        flex-direction: column;
+    }
+
+    .ace-calendar .calendar-side {
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 320px;
+    }
+}
+
+
+/* ---------------- 新建事件弹窗（n-modal 会 teleport 到 body，必须写在顶层） ---------------- */
+.new-event-modal {
+    .n-card {
+        border-radius: 4px;
+    }
+
+    .n-card-header {
+        padding: 15px 20px !important;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .n-card-header__main {
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        color: #333 !important;
+    }
+
+    .n-card-content {
+        padding: 20px !important;
+    }
+
+    .n-card__footer {
+        padding: 15px 20px !important;
+        border-top: 1px solid #e5e5e5;
+    }
+
+    .n-card__footer .n-button {
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    /* 取消：Bootstrap 默认按钮（白底 + #ccc 边框 + 深色字） */
+    .n-card__footer .n-button:not(.n-button--primary-type) {
+        background-color: #fff !important;
+        border-color: #ccc !important;
+        color: #333 !important;
+    }
+
+    .n-card__footer .n-button:not(.n-button--primary-type):hover {
+        background-color: #f5f5f5 !important;
+        border-color: #adadad !important;
+        color: #333 !important;
+    }
+
+    /* 确定：Ace/Bootstrap 主按钮 #3276b1（边框 #285e8e） */
+    .n-card__footer .n-button--primary-type {
+        background-color: #3276b1 !important;
+        border-color: #285e8e !important;
+        color: #fff !important;
+    }
+
+    .n-card__footer .n-button--primary-type:hover {
+        background-color: #2a6496 !important;
+        border-color: #285e8e !important;
+        color: #fff !important;
+    }
+}
+
+.create-range {
+    margin: 0 0 15px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+}
+
+/* radio 行：14px、彩色圆点与彩色 label（颜色取自原版截图） */
+.level-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 15px;
+    margin-bottom: 12px;
+
+    .ne-radio {
+        .n-radio__label {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .n-radio__dot {
+            width: 14px;
+            height: 14px;
+        }
+
+        &.n-radio--checked .n-radio__dot {
+            box-shadow: inset 0 0 0 2px #fff !important;
+        }
+    }
+
+    .ne-radio-info {
+        .n-radio__label {
+            color: #32a3ce;
+        }
+
+        .n-radio__dot {
+            border-color: #32a3ce !important;
+        }
+
+        &.n-radio--checked .n-radio__dot {
+            box-shadow: inset 0 0 0 2px #32a3ce !important;
+        }
+
+        &.n-radio--checked .n-radio__dot::before {
+            background-color: #32a3ce !important;
+        }
+    }
+
+    .ne-radio-success {
+        .n-radio__label {
+            color: #69aa46;
+        }
+
+        .n-radio__dot {
+            border-color: #69aa46 !important;
+        }
+
+        &.n-radio--checked .n-radio__dot {
+            box-shadow: inset 0 0 0 2px #69aa46 !important;
+        }
+
+        &.n-radio--checked .n-radio__dot::before {
+            background-color: #69aa46 !important;
+        }
+    }
+
+    .ne-radio-important {
+        .n-radio__label {
+            color: #d15b47;
+        }
+
+        .n-radio__dot {
+            border-color: #d15b47 !important;
+        }
+
+        &.n-radio--checked .n-radio__dot {
+            box-shadow: inset 0 0 0 2px #d15b47 !important;
+        }
+
+        &.n-radio--checked .n-radio__dot::before {
+            background-color: #d15b47 !important;
+        }
+    }
+
+    .ne-radio-normal {
+        .n-radio__label {
+            color: #999;
+        }
+
+        .n-radio__dot {
+            border-color: #999 !important;
+        }
+
+        &.n-radio--checked .n-radio__dot {
+            box-shadow: inset 0 0 0 2px #999 !important;
+        }
+
+        &.n-radio--checked .n-radio__dot::before {
+            background-color: #999 !important;
+        }
+    }
+
+    .ne-radio-event {
+        .n-radio__label {
+            color: #a069c3;
+        }
+
+        .n-radio__dot {
+            border-color: #a069c3 !important;
+        }
+
+        &.n-radio--checked .n-radio__dot {
+            box-shadow: inset 0 0 0 2px #a069c3 !important;
+        }
+
+        &.n-radio--checked .n-radio__dot::before {
+            background-color: #a069c3 !important;
+        }
+    }
+}
+
+/* textarea：旧页 form-control，1px #ccc、4px 圆角、3 行高 */
+.ne-textarea {
+    .n-input__border {
+        border: 1px solid #ccc !important;
+        border-radius: 4px !important;
+    }
+
+    .n-input__state-border {
+        display: none;
+    }
+
+    .n-input__textarea-el {
+        padding: 5px 8px;
+        font-size: 14px;
+    }
+}
+
+/* 未来 3 天提醒弹窗（同样 teleport 到 body） */
+.calendar-reminder-modal {
+    .reminder-head {
+        margin: 0 0 8px;
+        color: #0056b3;
+    }
+
+    .reminder-group {
+        margin: 10px 0;
+        padding: 12px;
+        background: #f0f8ff;
+        border-radius: 4px;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+
+        h4 {
+            margin: 0 0 8px;
+            font-size: 15px;
+            color: #0056b3;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+    }
+}
+
+
+
+
