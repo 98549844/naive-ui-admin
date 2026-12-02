@@ -1,0 +1,917 @@
+/* ==================================================================
+   MiniMax 对话页样式（迁移自 ace/assets/css/ai/minimax-chat.css）
+   作用域统一用 .mm- 前缀, 避免和 naive-ui / 项目全局样式冲突。
+   图标从 Bootstrap Icons 换成 @vicons/ionicons5, 因此 .bi 的尺寸规则改为 .mm-ico。
+   ================================================================== */
+.ai-minimax-page {
+  --mm-bg: #f6f7f9;
+  --mm-panel: #ffffff;
+  --mm-surface: #f2f4f7;
+  --mm-border: #e4e7ec;
+  --mm-text: #1c1f26;
+  --mm-text-soft: #5b6474;
+  --mm-muted: #8b94a3;
+  --mm-accent: #4e6ef2;
+  --mm-accent-2: #a855f7;
+  --mm-accent-soft: #eef1fe;
+  --mm-user-bubble: linear-gradient(135deg, #4e6ef2 0%, #7c5cf5 100%);
+  --mm-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(16, 24, 40, 0.04);
+  --mm-code-bg: #f6f8fa;
+  --mm-danger: #e5484d;
+
+  padding: 10px 16px 0;
+  background: var(--mm-bg);
+  color: var(--mm-text);
+}
+
+/* 暗色主题: 只覆盖变量, 其余规则全部复用 */
+.ai-minimax-page.mm-dark {
+  --mm-bg: #0e1116;
+  --mm-panel: #161a21;
+  --mm-surface: #1d222b;
+  --mm-border: #272d38;
+  --mm-text: #e5e8ee;
+  --mm-text-soft: #aeb6c4;
+  --mm-muted: #7d8797;
+  --mm-accent: #6d8bff;
+  --mm-accent-2: #b07cf8;
+  --mm-accent-soft: #1b2338;
+  --mm-user-bubble: linear-gradient(135deg, #3f5fd9 0%, #6b46d6 100%);
+  --mm-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --mm-code-bg: #11151c;
+}
+
+.mm-app {
+  height: 100%;
+}
+
+
+.mm-panel {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 200px);
+  min-height: 520px;
+  /* 自适应页面宽度: 左右各留 5% 空白 */
+  width: 90%;
+  margin: 0 auto;
+  background: var(--mm-panel);
+  border: 1px solid var(--mm-border);
+  border-radius: 14px;
+  box-shadow: var(--mm-shadow);
+  overflow: hidden;
+}
+
+/* ---------------- 顶栏 ---------------- */
+.mm-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--mm-border);
+  background: var(--mm-panel);
+  flex-shrink: 0;
+}
+
+.mm-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mm-logo {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--mm-user-bubble);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mm-title {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mm-model-badge {
+  font-size: 11px;
+  color: var(--mm-text-soft);
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border);
+  border-radius: 20px;
+  padding: 2px 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+
+.mm-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mm-select {
+  height: 30px;
+  max-width: 210px;
+  border-radius: 8px;
+  border: 1px solid var(--mm-border);
+  background: var(--mm-panel);
+  color: var(--mm-text);
+  font-size: 12px;
+  padding: 0 6px;
+  outline: none;
+}
+
+.mm-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--mm-border);
+  background: var(--mm-panel);
+  color: var(--mm-text-soft);
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mm-icon-btn:hover {
+  background: var(--mm-surface);
+  color: var(--mm-text);
+}
+
+/* ---------------- 消息区 ---------------- */
+.mm-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px 20px 10px;
+  scroll-behavior: smooth;
+}
+
+.mm-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.mm-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mm-body::-webkit-scrollbar-thumb {
+  background: rgba(127, 138, 155, 0.35);
+  border-radius: 4px;
+}
+
+/* ---------------- 欢迎页 ---------------- */
+.mm-welcome {
+  max-width: 640px;
+  margin: 6vh auto 0;
+  text-align: center;
+}
+
+.mm-welcome-logo {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 16px;
+  background: var(--mm-user-bubble);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mm-welcome-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--mm-text);
+}
+
+.mm-welcome-sub {
+  font-size: 13px;
+  color: var(--mm-muted);
+  margin: 0 0 22px;
+}
+
+.mm-suggestions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  text-align: left;
+}
+
+.mm-chip {
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border);
+  border-radius: 10px;
+  padding: 11px 13px;
+  color: var(--mm-text-soft);
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.mm-chip:hover {
+  border-color: var(--mm-accent);
+  color: var(--mm-text);
+}
+
+.mm-chip-title {
+  display: block;
+  font-weight: 600;
+  color: var(--mm-text);
+  margin-bottom: 2px;
+}
+
+/* ---------------- 消息 ---------------- */
+.mm-msg {
+  display: flex;
+  gap: 11px;
+  margin-bottom: 22px;
+  animation: mm-fade-in 0.18s ease-out;
+}
+
+@keyframes mm-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mm-msg-user {
+  flex-direction: row-reverse;
+}
+
+.mm-avatar {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--mm-user-bubble);
+  margin-top: 2px;
+}
+
+.mm-avatar-user {
+  background: var(--mm-surface);
+  color: var(--mm-text-soft);
+  border: 1px solid var(--mm-border);
+}
+
+.mm-msg-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.mm-bubble {
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.72;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.mm-bubble-user {
+  background: var(--mm-user-bubble);
+  color: #fff;
+  white-space: pre-wrap;
+  border-top-right-radius: 3px;
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.mm-bubble-ai {
+  background: var(--mm-surface);
+  color: var(--mm-text);
+  border-top-left-radius: 3px;
+  padding: 12px 16px;
+}
+
+.mm-bubble-error {
+  background: transparent;
+  border: 1px solid var(--mm-danger);
+  color: var(--mm-danger);
+  font-size: 13px;
+}
+
+/* 思考过程 (reasoning_content) */
+.mm-thinking {
+  margin-bottom: 10px;
+  border-left: 3px solid var(--mm-border);
+  padding-left: 11px;
+}
+
+.mm-thinking summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--mm-muted);
+  list-style: none;
+  user-select: none;
+  outline: none;
+}
+
+.mm-thinking summary::-webkit-details-marker {
+  display: none;
+}
+
+.mm-thinking summary:before {
+  content: '\25B8';
+  display: inline-block;
+  margin-right: 6px;
+  transition: transform 0.15s;
+}
+
+.mm-thinking[open] summary:before {
+  transform: rotate(90deg);
+}
+
+.mm-thinking-body {
+  font-size: 13px;
+  color: var(--mm-text-soft);
+  margin-top: 8px;
+  line-height: 1.68;
+}
+
+/* 打字光标 */
+.mm-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--mm-accent);
+  border-radius: 1px;
+  animation: mm-blink 1s steps(2, start) infinite;
+}
+
+@keyframes mm-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* 打字指示器 */
+.mm-typing {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 18px;
+}
+
+.mm-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mm-muted);
+  animation: mm-bounce 1.2s infinite ease-in-out;
+}
+
+.mm-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.mm-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes mm-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+/* 消息操作条 */
+.mm-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.mm-msg:hover .mm-actions {
+  opacity: 1;
+}
+
+.mm-action-btn {
+  border: none;
+  background: transparent;
+  color: var(--mm-muted);
+  font-size: 12px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mm-action-btn:hover {
+  background: var(--mm-surface);
+  color: var(--mm-text);
+}
+
+.mm-usage {
+  font-size: 11px;
+  color: var(--mm-muted);
+  margin-top: 5px;
+}
+
+/* ---------------- 输入区 ---------------- */
+.mm-composer-wrap {
+  flex-shrink: 0;
+  padding: 10px 20px 14px;
+  border-top: 1px solid var(--mm-border);
+  background: var(--mm-panel);
+}
+
+.mm-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: 92%;
+  margin: 0 auto;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--mm-border);
+  border-radius: 16px;
+  background: var(--mm-surface);
+  transition: border-color 0.15s;
+}
+
+.mm-composer:focus-within {
+  border-color: var(--mm-accent);
+}
+
+.mm-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--mm-text);
+  font-size: 14px;
+  line-height: 1.6;
+  max-height: 200px;
+  min-height: 24px;
+  padding: 5px 0;
+  font-family: inherit;
+}
+
+.mm-input::placeholder {
+  color: var(--mm-muted);
+}
+
+.mm-send {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  background: var(--mm-accent);
+  color: #fff;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mm-send:hover {
+  background: var(--mm-accent-2);
+}
+
+.mm-send:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mm-send.mm-stop {
+  background: var(--mm-danger);
+}
+
+.mm-footnote {
+  max-width: 92%;
+  margin: 8px auto 0;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--mm-muted);
+}
+
+.mm-alert {
+  max-width: 92%;
+  margin: 0 auto 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--mm-accent);
+  background: var(--mm-accent-soft);
+  color: var(--mm-text-soft);
+  font-size: 12.5px;
+}
+
+.mm-alert.mm-alert-danger {
+  border-color: var(--mm-danger);
+  background: rgba(229, 72, 77, 0.08);
+  color: var(--mm-danger);
+}
+
+/* ---------------- 附件区 ---------------- */
+.mm-attachments {
+  max-width: 92%;
+  margin: 0 auto 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--mm-border);
+  border-radius: 12px;
+  background: var(--mm-surface);
+}
+
+.mm-attachments-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--mm-text-soft);
+}
+
+.mm-attachments-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mm-attachments-title {
+  font-weight: 600;
+  color: var(--mm-text);
+}
+
+.mm-detail-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mm-detail-select {
+  height: 26px;
+  min-width: 92px;
+  font-size: 12px;
+  padding: 0 4px;
+}
+
+.mm-link-btn {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--mm-muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+
+.mm-link-btn:hover {
+  color: var(--mm-danger);
+  background: var(--mm-panel);
+}
+
+.mm-attachment {
+  position: relative;
+  width: 76px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid var(--mm-border);
+  background: var(--mm-panel);
+}
+
+.mm-attachment-img {
+  display: block;
+  width: 100%;
+  height: 58px;
+  object-fit: cover;
+}
+
+.mm-attachment-name {
+  display: block;
+  padding: 3px 5px;
+  font-size: 10px;
+  color: var(--mm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mm-attachment-remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(16, 24, 40, 0.62);
+  color: #fff;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mm-attachment-remove:hover {
+  background: var(--mm-danger);
+}
+
+/* 文档 / 视频卡片 */
+.mm-doc {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 210px;
+  max-width: 320px;
+  padding: 8px 10px;
+  border: 1px solid var(--mm-border);
+  border-radius: 10px;
+  background: var(--mm-panel);
+}
+
+.mm-doc-icon {
+  font-size: 20px;
+  color: var(--mm-danger);
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.mm-doc-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.mm-doc-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mm-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mm-doc-meta {
+  font-size: 11px;
+  color: var(--mm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mm-doc-remove {
+  position: static;
+  flex-shrink: 0;
+}
+
+/* 用户气泡里的文档卡片 */
+.mm-doc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  white-space: normal;
+}
+
+.mm-doc-sent {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+.mm-doc-sent .mm-doc-name {
+  color: #fff;
+}
+
+.mm-doc-sent .mm-doc-meta {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.mm-doc-sent .mm-doc-icon {
+  color: #fff;
+}
+
+/* 用户气泡里的图片 */
+.mm-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  white-space: normal;
+}
+
+.mm-gallery-item {
+  display: block;
+  border-radius: 9px;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.mm-gallery-item img {
+  display: block;
+  max-width: 190px;
+  max-height: 190px;
+  object-fit: cover;
+}
+
+.mm-bubble-text {
+  white-space: pre-wrap;
+}
+
+/* 拖拽文件进来时的高亮 */
+.mm-composer-wrap.mm-dragover .mm-composer {
+  border-color: var(--mm-accent);
+  background: var(--mm-accent-soft);
+}
+
+.mm-attach-btn {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+}
+
+.mm-attach-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------------- Markdown 排版 ---------------- */
+.mm-bubble-ai p {
+  margin: 0 0 10px;
+}
+
+.mm-bubble-ai p:last-child {
+  margin-bottom: 0;
+}
+
+.mm-bubble-ai h1,
+.mm-bubble-ai h2,
+.mm-bubble-ai h3,
+.mm-bubble-ai h4 {
+  margin: 16px 0 8px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.mm-bubble-ai h1 {
+  font-size: 19px;
+}
+
+.mm-bubble-ai h2 {
+  font-size: 17px;
+}
+
+.mm-bubble-ai h3 {
+  font-size: 15px;
+}
+
+.mm-bubble-ai ul,
+.mm-bubble-ai ol {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+
+.mm-bubble-ai li {
+  margin-bottom: 4px;
+}
+
+.mm-bubble-ai blockquote {
+  margin: 10px 0;
+  padding: 2px 12px;
+  border-left: 3px solid var(--mm-border);
+  color: var(--mm-text-soft);
+}
+
+.mm-bubble-ai hr {
+  border: none;
+  border-top: 1px solid var(--mm-border);
+  margin: 14px 0;
+}
+
+.mm-bubble-ai a {
+  color: var(--mm-accent);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.mm-bubble-ai a:hover {
+  text-decoration: underline;
+}
+
+.mm-bubble-ai code {
+  background: var(--mm-code-bg);
+  color: var(--mm-danger);
+  border-radius: 4px;
+  padding: 1.5px 5px;
+  font-size: 12.5px;
+  font-family: Consolas, Monaco, 'Courier New', monospace;
+}
+
+.mm-bubble-ai pre {
+  background: var(--mm-code-bg);
+  border: 1px solid var(--mm-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 10px 0;
+  overflow-x: auto;
+}
+
+.mm-bubble-ai pre code {
+  background: transparent;
+  color: var(--mm-text);
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.mm-bubble-ai table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+.mm-bubble-ai th,
+.mm-bubble-ai td {
+  border: 1px solid var(--mm-border);
+  padding: 7px 10px;
+  text-align: left;
+}
+
+.mm-bubble-ai th {
+  background: var(--mm-code-bg);
+  font-weight: 600;
+}
+
+.mm-bubble-ai img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+.mm-bubble-ai .hljs {
+  background: transparent;
+  padding: 0;
+}
+
+/* 窄屏适配 */
+@media (max-width: 768px) {
+  .mm-panel {
+    height: calc(100vh - 170px);
+    width: 100%;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .mm-model-badge {
+    display: none;
+  }
+
+  .mm-select {
+    max-width: 130px;
+  }
+}

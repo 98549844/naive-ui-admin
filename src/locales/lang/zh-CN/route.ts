@@ -6,6 +6,8 @@ export default {
   ace_index: 'Index',
   ace_introduction: 'Introduction',
   ace_features: 'Ace功能介绍',
+  ai: 'AI',
+  ai_minimax: 'MiniMax',
   dashboard: 'Dashboard',
   dashboard_console: '主控台',
   dashboard_workplace: '工作台',

@@ -6,6 +6,8 @@ export default {
   ace_index: 'Index',
   ace_introduction: 'Introduction',
   ace_features: 'Ace Features',
+  ai: 'AI',
+  ai_minimax: 'MiniMax',
   dashboard: 'Dashboard',
   dashboard_console: 'Console',
   dashboard_workplace: 'Workplace',

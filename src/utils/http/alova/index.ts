@@ -3,6 +3,7 @@ import VueHook from 'alova/vue';
 import adapterFetch from 'alova/fetch';
 import { createAlovaMockAdapter } from '@alova/mock';
 import { h, ref } from 'vue';
+import { NButton } from 'naive-ui';
 import { isString } from 'lodash-es';
 import mocks from './mocks';
 import { useUser } from '@/store/modules/user';
@@ -125,14 +126,14 @@ export const Alova = createAlova({
         storage.clear();
         sessionStore.clear();
         if (window.location.pathname !== LoginPath) {
-          // 会话失效要让用户知道发生了什么: 弹窗 + 10 秒倒计时, 倒计时结束自动跳登录页;
+          // 会话失效要让用户知道发生了什么: 弹窗 + 9 秒倒计时, 倒计时结束自动跳登录页;
           // 点「立即登录」/关掉浏览器标签前都不用等。并发请求同时 401 时只开一个倒计时。
           // 注意 destroyAll 必须放在 if 里面：否则后到的并发 401 会把正在倒计时的弹窗一起关掉,
-          // 用户看不到提示, 却仍会被 10 秒后的跳转带走。
+          // 用户看不到提示, 却仍会被 9 秒后的跳转带走。
           if (!sessionExpiring) {
             sessionExpiring = true;
             Modal?.destroyAll?.();
-            const countdown = ref(10);
+            const countdown = ref(9);
             const redirectToLogin = () => {
               if (countdownTimer) {
                 clearInterval(countdownTimer);
@@ -159,6 +160,16 @@ export const Alova = createAlova({
                     'div',
                     { style: 'margin-top: 8px; color: #808695' },
                     `${countdown.value} 秒后自动跳转到登录页`
+                  ),
+                  // 除了底部的「立即登录」, 内容区再给一个显眼的快捷入口, 方便用户不等倒计时直接走
+                  h(
+                    'div',
+                    { style: 'margin-top: 14px' },
+                    h(
+                      NButton,
+                      { type: 'primary', size: 'small', onClick: redirectToLogin },
+                      { default: () => 'Return to login' }
+                    )
                   ),
                 ]),
               okText: '立即登录',
