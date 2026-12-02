@@ -61,7 +61,7 @@
           </n-form-item>
 
           <div class="ace-login__row">
-            <n-checkbox v-model:checked="rememberMe">记住我</n-checkbox>
+            <n-checkbox v-model:checked="rememberMe" @update:checked="persistRememberMe">记住我</n-checkbox>
             <n-button text type="primary" @click="openForgot">忘记密码？</n-button>
           </div>
 
@@ -270,6 +270,7 @@
 <script lang="ts" setup>
   import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
+  import { storage } from '@/utils/Storage';
   import { useMessage } from 'naive-ui';
   import type { FormInst, FormRules, InputInst } from 'naive-ui';
   import {
@@ -304,7 +305,12 @@
   const usernameRef = ref<InputInst | null>(null);
   const passwordRef = ref<InputInst | null>(null);
   const loading = ref(false);
-  const rememberMe = ref(true);
+  // 记住我：默认勾选（与旧页一致），勾选状态单独持久化，下次打开登录页保持上次选择
+  const REMEMBER_KEY = 'REMEMBER-ME';
+  const rememberMe = ref<boolean>(storage.get(REMEMBER_KEY, true) !== false);
+  const persistRememberMe = (checked: boolean) => {
+    storage.set(REMEMBER_KEY, checked, null);
+  };
   const errorMsg = ref('');
   // 对应旧页的 loginTheme(Dark / Blur / Light)。默认 none = 旧页初始态：背景图原样显示
   const themeMode = ref<'none' | 'dark' | 'blur' | 'light'>('none');
@@ -463,7 +469,7 @@
 
       // 注册即登录：后端注册接口不带会话，这里用同一份账号密码走 /naive/login 拿 token
       try {
-        await userStore.login({ username: account, password, rememberMe: true });
+        await userStore.login({ username: account, password, rememberMe: rememberMe.value });
         message.success('注册成功，已自动登录');
         const toPath = decodeURIComponent((route.query?.redirect as string) || PageEnum.BASE_HOME);
         router.replace(toPath);

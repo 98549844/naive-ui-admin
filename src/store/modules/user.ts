@@ -4,7 +4,7 @@ import { ACCESS_TOKEN, CURRENT_USER, IS_SCREENLOCKED } from '@/store/mutation-ty
 
 import { getUserInfoApi, loginApi, logoutApi } from '@/api/auth';
 import type { CurrentUser, LoginParams, PermissionItem } from '@/api/auth';
-import { storage } from '@/utils/Storage';
+import { storage, sessionStore } from '@/utils/Storage';
 
 /**
  * 当前用户信息。
@@ -26,13 +26,14 @@ export interface IUserState {
 export const useUserStore = defineStore({
   id: 'app-user',
   state: (): IUserState => ({
-    token: storage.get(ACCESS_TOKEN, ''),
+    // 记住我 → localStorage:不记住 → sessionStorage（关浏览器即失效）
+    token: storage.get(ACCESS_TOKEN, '') || sessionStore.get(ACCESS_TOKEN, ''),
     username: '',
     welcome: '',
     avatar: '',
     permissions: [],
     roles: [],
-    info: storage.get(CURRENT_USER, {}),
+    info: storage.get(CURRENT_USER, {}) || sessionStore.get(CURRENT_USER, {}),
   }),
   getters: {
     getToken(): string {
@@ -77,10 +78,17 @@ export const useUserStore = defineStore({
     /** 登录：成功后持久化 token 与用户信息，并返回后端给的完整对象（含 token） */
     async login(params: LoginParams): Promise<CurrentUser> {
       const result = await loginApi(params);
-      const ex = 7 * 24 * 60 * 60;
-      storage.set(ACCESS_TOKEN, result.token, ex);
-      storage.set(CURRENT_USER, result, ex);
-      storage.set(IS_SCREENLOCKED, false);
+      // 「记住我」决定令牌落地位置：勾选 → localStorage 存 7 天；不勾选 → sessionStorage，
+      // 关掉浏览器就失效，和用户对复选框的预期一致（后端 sa-token 会话时长同步受 rememberMe 影响）。
+      const remember = params.rememberMe !== false;
+      const target = remember ? storage : sessionStore;
+      const stale = remember ? sessionStore : storage;
+      target.set(ACCESS_TOKEN, result.token, remember ? 7 * 24 * 60 * 60 : null);
+      target.set(CURRENT_USER, result, remember ? 7 * 24 * 60 * 60 : null);
+      target.set(IS_SCREENLOCKED, false);
+      // 清掉另一种落地方式里的旧凭证，避免切换勾选后两处都有 token
+      stale.remove(ACCESS_TOKEN);
+      stale.remove(CURRENT_USER);
       this.setToken(result.token || '');
       this.setUserInfo(result);
       this.setPermissions(result.permissions || []);
@@ -111,6 +119,8 @@ export const useUserStore = defineStore({
       this.setAvatar('');
       storage.remove(ACCESS_TOKEN);
       storage.remove(CURRENT_USER);
+      sessionStore.remove(ACCESS_TOKEN);
+      sessionStore.remove(CURRENT_USER);
     },
   },
 });

@@ -122,3 +122,9 @@ export default class Storage {
 }
 
 export const storage = new Storage('');
+
+/**
+ * 与 storage 同构，但落在 sessionStorage：用于「不记住我」的登录，
+ * 浏览器/标签页关掉即失效，令牌不会留在磁盘上。
+ */
+export const sessionStore = new Storage('', window.sessionStorage);

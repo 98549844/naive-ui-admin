@@ -3,7 +3,7 @@ import { ErrorPageRoute } from '@/router/base';
 import { useAsyncRoute } from '@/store/modules/asyncRoute';
 import { useUser } from '@/store/modules/user';
 import { ACCESS_TOKEN } from '@/store/mutation-types';
-import { storage } from '@/utils/Storage';
+import { storage, sessionStore } from '@/utils/Storage';
 import { tr } from '@/locales';
 import type { RouteRecordRaw } from 'vue-router';
 import { isNavigationFailure, Router } from 'vue-router';
@@ -30,7 +30,7 @@ export function createRouterGuards(router: Router) {
       return;
     }
 
-    const token = storage.get(ACCESS_TOKEN);
+    const token = storage.get(ACCESS_TOKEN) || sessionStore.get(ACCESS_TOKEN);
 
     if (!token) {
       // You can access without permissions. You need to set the routing meta.ignoreAuth to true

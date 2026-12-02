@@ -6,7 +6,7 @@ import { h, ref } from 'vue';
 import { isString } from 'lodash-es';
 import mocks from './mocks';
 import { useUser } from '@/store/modules/user';
-import { storage } from '@/utils/Storage';
+import { storage, sessionStore } from '@/utils/Storage';
 import { useGlobSetting, useLocalSetting } from '@/hooks/setting';
 import { PageEnum } from '@/enums/pageEnum';
 import { ResultEnum } from '@/enums/httpEnum';
@@ -123,12 +123,15 @@ export const Alova = createAlova({
       // 401：后端「未登录 / 会话失效」；912：naive 老约定，兼容保留
       if (res.code === 401 || res.code === 912) {
         storage.clear();
+        sessionStore.clear();
         if (window.location.pathname !== LoginPath) {
           // 会话失效要让用户知道发生了什么: 弹窗 + 10 秒倒计时, 倒计时结束自动跳登录页;
           // 点「立即登录」/关掉浏览器标签前都不用等。并发请求同时 401 时只开一个倒计时。
-          Modal?.destroyAll?.();
+          // 注意 destroyAll 必须放在 if 里面：否则后到的并发 401 会把正在倒计时的弹窗一起关掉,
+          // 用户看不到提示, 却仍会被 10 秒后的跳转带走。
           if (!sessionExpiring) {
             sessionExpiring = true;
+            Modal?.destroyAll?.();
             const countdown = ref(10);
             const redirectToLogin = () => {
               if (countdownTimer) {
