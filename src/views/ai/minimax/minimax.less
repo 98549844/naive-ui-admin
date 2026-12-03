@@ -5,7 +5,7 @@
    ================================================================== */
 .ai-minimax-page {
   --mm-bg: #f6f7f9;
-  --mm-panel: #ffffff;
+  --mm-panel: #fff;
   --mm-surface: #f2f4f7;
   --mm-border: #e4e7ec;
   --mm-text: #1c1f26;
@@ -15,7 +15,7 @@
   --mm-accent-2: #a855f7;
   --mm-accent-soft: #eef1fe;
   --mm-user-bubble: linear-gradient(135deg, #4e6ef2 0%, #7c5cf5 100%);
-  --mm-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(16, 24, 40, 0.04);
+  --mm-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 8px 24px rgb(16 24 40 / 4%);
   --mm-code-bg: #f6f8fa;
   --mm-danger: #e5484d;
 
@@ -37,7 +37,7 @@
   --mm-accent-2: #b07cf8;
   --mm-accent-soft: #1b2338;
   --mm-user-bubble: linear-gradient(135deg, #3f5fd9 0%, #6b46d6 100%);
-  --mm-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --mm-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 30%);
   --mm-code-bg: #11151c;
 }
 
@@ -51,6 +51,7 @@
   flex-direction: column;
   height: calc(100vh - 200px);
   min-height: 520px;
+
   /* 自适应页面宽度: 左右各留 5% 空白 */
   width: 90%;
   margin: 0 auto;
@@ -170,7 +171,7 @@
 }
 
 .mm-body::-webkit-scrollbar-thumb {
-  background: rgba(127, 138, 155, 0.35);
+  background: rgb(127 138 155 / 35%);
   border-radius: 4px;
 }
 
@@ -294,7 +295,7 @@
   padding: 10px 14px;
   font-size: 14px;
   line-height: 1.72;
-  word-wrap: break-word;
+  overflow-wrap: break-word;
   overflow-wrap: anywhere;
 }
 
@@ -342,14 +343,14 @@
   display: none;
 }
 
-.mm-thinking summary:before {
+.mm-thinking summary::before {
   content: '\25B8';
   display: inline-block;
   margin-right: 6px;
   transition: transform 0.15s;
 }
 
-.mm-thinking[open] summary:before {
+.mm-thinking[open] summary::before {
   transform: rotate(90deg);
 }
 
@@ -548,7 +549,7 @@
 
 .mm-alert.mm-alert-danger {
   border-color: var(--mm-danger);
-  background: rgba(229, 72, 77, 0.08);
+  background: rgb(229 72 77 / 8%);
   color: var(--mm-danger);
 }
 
@@ -646,7 +647,7 @@
   height: 18px;
   border: none;
   border-radius: 50%;
-  background: rgba(16, 24, 40, 0.62);
+  background: rgb(16 24 40 / 62%);
   color: #fff;
   cursor: pointer;
   line-height: 1;
@@ -718,8 +719,8 @@
 }
 
 .mm-doc-sent {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgb(255 255 255 / 16%);
+  border-color: rgb(255 255 255 / 28%);
   color: #fff;
 }
 
@@ -728,7 +729,7 @@
 }
 
 .mm-doc-sent .mm-doc-meta {
-  color: rgba(255, 255, 255, 0.78);
+  color: rgb(255 255 255 / 78%);
 }
 
 .mm-doc-sent .mm-doc-icon {

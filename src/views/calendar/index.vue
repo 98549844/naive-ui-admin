@@ -489,5 +489,5 @@
 </script>
 
 <style lang="less">
-  @import './calendar.less';
+  @import url('./calendar.less');
 </style>

@@ -1019,5 +1019,5 @@
 </script>
 
 <style lang="less">
-  @import './minimax.less';
+  @import url('./minimax.less');
 </style>

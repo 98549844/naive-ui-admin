@@ -70,5 +70,5 @@
 </script>
 
 <style lang="less" scoped>
-  @import '@/views/ace/ace-page.less';
+  @import url('@/views/ace/ace-page.less');
 </style>

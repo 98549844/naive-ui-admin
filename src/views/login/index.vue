@@ -619,7 +619,7 @@
 <style lang="less" scoped>
   // 旧页品牌图标是 Font Awesome 4.5 的 fa-leaf（U+F06C），复用旧项目的字体文件，形状才和原版一致
   @font-face {
-    font-family: 'FontAwesomeLegacy';
+    font-family: FontAwesomeLegacy;
     src:
       url('@/assets/fonts/fontawesome-webfont.woff2') format('woff2'),
       url('@/assets/fonts/fontawesome-webfont.ttf') format('truetype');
@@ -629,6 +629,18 @@
   }
 
   .ace-login {
+    @keyframes ace-box-in {
+      from {
+        transform: scale(0, 1) translate(-150px);
+        opacity: 0.6;
+      }
+
+      to {
+        transform: scale(1, 1) translate(0);
+        opacity: 1;
+      }
+    }
+
     position: relative;
     display: flex;
     // 从 dashboard 登出回到本页时，父级可能还处在路由切换的中间态（宽度为 0），
@@ -709,7 +721,7 @@
       // fa-leaf 字形：\f06c，字号按原版截图比例定（叶子比字母略高一点），基线与文字对齐
       display: inline-block;
       margin-right: 6px;
-      font-family: 'FontAwesomeLegacy', sans-serif;
+      font-family: FontAwesomeLegacy, sans-serif;
       font-size: 32px;
       font-style: normal;
       font-weight: normal;
@@ -737,18 +749,6 @@
       transform-origin: center;
     }
 
-    @keyframes ace-box-in {
-      from {
-        transform: scale(0, 1) translate(-150px);
-        opacity: 0.6;
-      }
-
-      to {
-        transform: scale(1, 1) translate(0);
-        opacity: 1;
-      }
-    }
-
     &__box-title {
       display: flex;
       gap: 8px;
@@ -762,7 +762,7 @@
     // 旧页标题前的咖啡杯是 Ace 的 fa-coffee 绿色图标
     &__coffee {
       display: inline-block;
-      font-family: 'FontAwesomeLegacy', sans-serif;
+      font-family: FontAwesomeLegacy, sans-serif;
       font-size: 18px;
       font-style: normal;
       font-weight: normal;
@@ -822,6 +822,7 @@
       --n-text-color-hover: #333;
       --n-text-color-pressed: #333;
       --n-text-color-focus: #333;
+
       font-size: 14px;
       font-weight: 700;
       color: #333;
@@ -881,11 +882,12 @@
 
     // n-button 把 --n-text-color* 内联写在元素上，普通类规则压不住，只能 !important
     &__link--danger {
-      --n-text-color: #ffee99 !important;
+      --n-text-color: #fe9 !important;
       --n-text-color-hover: #fff !important;
       --n-text-color-pressed: #fff !important;
       --n-text-color-focus: #fff !important;
-      color: #ffee99 !important;
+
+      color: #fe9 !important;
 
       &:hover {
         color: #fff !important;
@@ -907,7 +909,7 @@
 
     &__users-icon {
       display: inline-block;
-      font-family: 'FontAwesomeLegacy', sans-serif;
+      font-family: FontAwesomeLegacy, sans-serif;
       font-size: 18px;
       font-style: normal;
       font-weight: normal;
@@ -917,7 +919,7 @@
 
     &__wechat-icon {
       display: inline-block;
-      font-family: 'FontAwesomeLegacy', sans-serif;
+      font-family: FontAwesomeLegacy, sans-serif;
       font-size: 18px;
       font-style: normal;
       font-weight: normal;
@@ -933,9 +935,6 @@
     }
 
     &__signup-tabs :deep(.n-button) {
-      // Ace 按钮是直角 + 白字，naive 的按钮变量内联，颜色必须 !important
-      min-width: 96px;
-      border-radius: 0;
       --n-color: #abbac3 !important;
       --n-color-hover: #a0b1bc !important;
       --n-color-pressed: #a0b1bc !important;
@@ -948,6 +947,9 @@
       --n-text-color-hover: #fff !important;
       --n-text-color-pressed: #fff !important;
       --n-text-color-focus: #fff !important;
+      // Ace 按钮是直角 + 白字，naive 的按钮变量内联，颜色必须 !important
+      min-width: 96px;
+      border-radius: 0;
     }
 
     &__signup-tabs :deep(.n-button.is-primary) {
@@ -993,8 +995,6 @@
     }
 
     &__reset {
-      flex: 0 0 30%;
-      border-radius: 0;
       --n-color: #abbac3 !important;
       --n-color-hover: #a0b1bc !important;
       --n-color-pressed: #a0b1bc !important;
@@ -1007,6 +1007,9 @@
       --n-text-color-hover: #fff !important;
       --n-text-color-pressed: #fff !important;
       --n-text-color-focus: #fff !important;
+
+      flex: 0 0 30%;
+      border-radius: 0;
       color: #fff !important;
     }
 
@@ -1015,8 +1018,6 @@
     }
 
     &__register {
-      flex: 0 0 62%;
-      border-radius: 0;
       --n-color: #87b87f !important;
       --n-color-hover: #76b774 !important;
       --n-color-pressed: #6aa866 !important;
@@ -1029,6 +1030,9 @@
       --n-text-color-hover: #fff !important;
       --n-text-color-pressed: #fff !important;
       --n-text-color-focus: #fff !important;
+
+      flex: 0 0 62%;
+      border-radius: 0;
       color: #fff !important;
       font-weight: 400;
     }
