@@ -58,6 +58,16 @@
       LoadingBar: {
         colorLoading: appTheme,
       },
+      // 深色侧栏菜单图标统一纯白: 侧栏 n-menu 走 inverted, 必须覆盖 *Inverted 系列变量
+      Menu: {
+        itemIconColorInverted: '#fff',
+        itemIconColorHoverInverted: '#fff',
+        itemIconColorActiveInverted: '#fff',
+        itemIconColorActiveHoverInverted: '#fff',
+        itemIconColorChildActiveInverted: '#fff',
+        itemIconColorChildActiveHoverInverted: '#fff',
+        itemIconColorCollapsedInverted: '#fff',
+      },
     };
   });
 
@@ -91,3 +101,4 @@
     document.removeEventListener('mousedown', timekeeping);
   });
 </script>
+

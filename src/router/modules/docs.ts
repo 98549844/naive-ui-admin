@@ -1,7 +1,6 @@
 import { RouteRecordRaw } from 'vue-router';
 import { Layout } from '@/router/constant';
-import { DocumentTextOutline } from '@vicons/ionicons5';
-import { renderIcon } from '@/utils/index';
+import { aceIcon } from '@/utils/aceIcon';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -10,7 +9,7 @@ const routes: Array<RouteRecordRaw> = [
     component: Layout,
     meta: {
       title: 'route.docs',
-      icon: renderIcon(DocumentTextOutline),
+      icon: aceIcon('\uf02d'),
       sort: 11,
     },
   },

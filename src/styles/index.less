@@ -1,5 +1,26 @@
 @import url('./transition/index.less');
 
+/* 旧 Ace Admin 用的 FontAwesome 4.5 字体（和登录页/品牌叶子同一份文件），
+   菜单图标通过 <i class="ace-fa">&#xf0xx;</i> 渲染，字形与原版一致 */
+@font-face {
+  font-family: FontAwesomeLegacy;
+  src:
+    url('../assets/fonts/fontawesome-webfont.woff2') format('woff2'),
+    url('../assets/fonts/fontawesome-webfont.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+/* ⚠ 只保留字体本身：字号交给 <n-icon :size>，颜色交给 Menu 主题变量，不要再在这里写尺寸/颜色 */
+.ace-fa {
+  font-family: FontAwesomeLegacy, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+}
+
+
 /* 会话失效提示弹窗（utils/http/alova 里弹的那个）: 遮罩背景换成登录页同款木纹图。
    mask 和弹窗是 .n-modal-container 下的兄弟节点, 用相邻兄弟 + :has 只命中这一个弹窗的遮罩,
    不影响其它弹窗的默认灰色遮罩。 
@@ -11,3 +32,4 @@
   background-repeat: no-repeat;
   background-size: cover;
 }
+

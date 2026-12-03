@@ -1,7 +1,6 @@
 import { RouteRecordRaw } from 'vue-router';
 import { Layout } from '@/router/constant';
-import { TableOutlined } from '@vicons/antd';
-import { renderIcon } from '@/utils/index';
+import { aceIcon } from '@/utils/aceIcon';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -11,7 +10,7 @@ const routes: Array<RouteRecordRaw> = [
     component: Layout,
     meta: {
       title: 'route.list',
-      icon: renderIcon(TableOutlined),
+      icon: aceIcon('\uf0ce'),
       sort: 2,
     },
     children: [

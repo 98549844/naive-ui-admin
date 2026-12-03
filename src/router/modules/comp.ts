@@ -1,7 +1,7 @@
 import { RouteRecordRaw } from 'vue-router';
 import { Layout, ParentLayout } from '@/router/constant';
-import { WalletOutlined } from '@vicons/antd';
-import { renderIcon, renderNew } from '@/utils';
+import { renderNew } from '@/utils';
+import { aceIcon } from '@/utils/aceIcon';
 
 const routeName = 'comp';
 
@@ -13,7 +13,7 @@ const routes: Array<RouteRecordRaw> = [
     redirect: '/comp/table',
     meta: {
       title: 'route.comp',
-      icon: renderIcon(WalletOutlined),
+      icon: aceIcon('\uf009'),
       sort: 8,
     },
     children: [

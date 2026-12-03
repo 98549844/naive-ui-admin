@@ -1,7 +1,6 @@
 import { RouteRecordRaw } from 'vue-router';
 import { Layout } from '@/router/constant';
-import { ExclamationCircleOutlined } from '@vicons/antd';
-import { renderIcon } from '@/utils/index';
+import { aceIcon } from '@/utils/aceIcon';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -11,7 +10,7 @@ const routes: Array<RouteRecordRaw> = [
     component: Layout,
     meta: {
       title: 'route.exception',
-      icon: renderIcon(ExclamationCircleOutlined),
+      icon: aceIcon('\uf071'),
       sort: 3,
     },
     children: [

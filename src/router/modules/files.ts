@@ -1,7 +1,6 @@
 import { RouteRecordRaw } from 'vue-router';
 import { Layout } from '@/router/constant';
-import { FolderOpenOutline } from '@vicons/ionicons5';
-import { renderIcon } from '@/utils/index';
+import { aceIcon } from '@/utils/aceIcon';
 
 /**
  * 旧 Ace 的「Files 未开发完」菜单项（nav-list.html: /ace/files.html）。
@@ -16,7 +15,7 @@ const routes: Array<RouteRecordRaw> = [
       title: 'route.files',
       isRoot: true,
       activeMenu: 'files_page',
-      icon: renderIcon(FolderOpenOutline),
+      icon: aceIcon('\uf07c'),
       permissions: ['files'],
       sort: -6,
     },

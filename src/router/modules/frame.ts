@@ -1,7 +1,6 @@
 import { RouteRecordRaw } from 'vue-router';
 import { Layout } from '@/router/constant';
-import { DesktopOutline } from '@vicons/ionicons5';
-import { renderIcon } from '@/utils/index';
+import { aceIcon } from '@/utils/aceIcon';
 
 const IFrame = () => import('@/views/iframe/index.vue');
 
@@ -14,7 +13,7 @@ const routes: Array<RouteRecordRaw> = [
     meta: {
       title: 'route.frame',
       sort: 8,
-      icon: renderIcon(DesktopOutline),
+      icon: aceIcon('\uf08e'),
     },
     children: [
       {

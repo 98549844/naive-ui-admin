@@ -1,5 +1,7 @@
 <template>
-  <div class="ace-calendar">
+  <!-- 弹窗/按钮还原 Bootstrap3，走 naive 的组件主题变量，不再用 !important 覆盖组件内部样式 -->
+  <n-config-provider :theme-overrides="aceDialogTheme">
+    <div class="ace-calendar">
     <div class="page-header">
       <h2 class="page-title">
         Full Calendar 6
@@ -52,7 +54,7 @@
       title="New Event:"
     >
       <div class="create-range">From {{ createRange.start }} to {{ createRange.end }}</div>
-      <n-radio-group v-model:value="createForm.level" class="level-group">
+      <n-radio-group v-model:value="createForm.level" size="large" class="level-group">
         <n-radio
           v-for="item in levels"
           :key="item.value"
@@ -135,12 +137,13 @@
         </n-space>
       </template>
     </n-modal>
-  </div>
+    </div>
+  </n-config-provider>
 </template>
 
 <script setup lang="ts">
   import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
-  import { NButton, NCheckbox, NDatePicker, NIcon, NInput, NModal, NRadio, NRadioGroup, NSpace, useMessage } from 'naive-ui';
+  import { NButton, NCheckbox, NConfigProvider, NDatePicker, NIcon, NInput, NModal, NRadio, NRadioGroup, NSpace, useMessage } from 'naive-ui';
   import { Calendar } from '@fullcalendar/core';
   import type { EventClickArg, EventDropArg, EventInput } from '@fullcalendar/core';
   import dayGridPlugin from '@fullcalendar/daygrid';
@@ -158,6 +161,47 @@
   } from '@/api/calendar';
 
   defineOptions({ name: 'CalendarPage' });
+
+  /**
+   * 旧 Ace 用的是 Bootstrap3：弹窗标题 16px/700/#333、边线 #e5e5e5、圆角 4px，
+   * 按钮 34px 高、圆角 4px，默认按钮白底 #ccc 边，主按钮 #3276b1（hover #2a6496 / 边框 #285e8e）。
+   * 这些全部是 naive 的组件主题变量能表达的，只在本页生效（作用域覆盖）。
+   */
+  const aceDialogTheme = {
+    Card: {
+      borderRadius: '4px',
+      borderColor: '#e5e5e5',
+      titleTextColor: '#333',
+      titleFontWeight: '700',
+      titleFontSizeSmall: '16px',
+      titleFontSizeMedium: '16px',
+      titleFontSizeLarge: '16px',
+      titleFontSizeHuge: '16px',
+    },
+    Button: {
+      borderRadiusMedium: '4px',
+      // 默认按钮（取消 / today 等）
+      color: '#fff',
+      colorHover: '#f5f5f5',
+      colorPressed: '#ebebeb',
+      border: '1px solid #ccc',
+      borderHover: '1px solid #adadad',
+      borderPressed: '1px solid #adadad',
+      textColor: '#333',
+      textColorHover: '#333',
+      textColorPressed: '#333',
+      // 主按钮（确定 / 保存）
+      colorPrimary: '#3276b1',
+      colorHoverPrimary: '#2a6496',
+      colorPressedPrimary: '#285e8e',
+      borderPrimary: '1px solid #285e8e',
+      borderHoverPrimary: '1px solid #285e8e',
+      borderPressedPrimary: '1px solid #285e8e',
+      textColorPrimary: '#fff',
+      textColorHoverPrimary: '#fff',
+      textColorPressedPrimary: '#fff',
+    },
+  };
 
   const message = useMessage();
 

@@ -181,21 +181,13 @@
 }
 
 
-/* ---------------- 新建事件弹窗（n-modal 会 teleport 到 body，必须写在顶层） ---------------- */
+/* ---------------- 新建事件弹窗（n-modal 会 teleport 到 body，必须写在顶层） ----------------
+   颜色/字号/圆角/按钮配色都交给 <n-config-provider :theme-overrides="aceDialogTheme"> 里的
+   Card / Button 主题变量，这里只保留 naive 主题变量表达不了的结构性间距和分隔线。 */
 .new-event-modal {
-    .n-card {
-        border-radius: 4px;
-    }
-
     .n-card-header {
         padding: 15px 20px !important;
         border-bottom: 1px solid #e5e5e5;
-    }
-
-    .n-card-header__main {
-        font-size: 16px !important;
-        font-weight: 700 !important;
-        color: #333 !important;
     }
 
     .n-card-content {
@@ -205,39 +197,6 @@
     .n-card__footer {
         padding: 15px 20px !important;
         border-top: 1px solid #e5e5e5;
-    }
-
-    .n-card__footer .n-button {
-        height: 34px;
-        padding: 0 14px;
-        border-radius: 4px;
-        font-size: 14px;
-    }
-
-    /* 取消：Bootstrap 默认按钮（白底 + #ccc 边框 + 深色字） */
-    .n-card__footer .n-button:not(.n-button--primary-type) {
-        background-color: #fff !important;
-        border-color: #ccc !important;
-        color: #333 !important;
-    }
-
-    .n-card__footer .n-button:not(.n-button--primary-type):hover {
-        background-color: #f5f5f5 !important;
-        border-color: #adadad !important;
-        color: #333 !important;
-    }
-
-    /* 确定：Ace/Bootstrap 主按钮 #3276b1（边框 #285e8e） */
-    .n-card__footer .n-button--primary-type {
-        background-color: #3276b1 !important;
-        border-color: #285e8e !important;
-        color: #fff !important;
-    }
-
-    .n-card__footer .n-button--primary-type:hover {
-        background-color: #2a6496 !important;
-        border-color: #285e8e !important;
-        color: #fff !important;
     }
 }
 
@@ -256,8 +215,8 @@
     margin-bottom: 12px;
 
     .ne-radio {
+        /* 字号交给 <n-radio-group size="large">（naive 的 large = 15px），这里只补原版的粗体 */
         .n-radio__label {
-            font-size: 15px;
             font-weight: 700;
         }
 

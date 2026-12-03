@@ -1,7 +1,6 @@
 import { RouteRecordRaw } from 'vue-router';
 import { Layout } from '@/router/constant';
-import { ChatbubblesOutline } from '@vicons/ionicons5';
-import { renderIcon } from '@/utils/index';
+import { aceIcon } from '@/utils/aceIcon';
 
 /**
  * 旧 Ace 侧边栏的 AI 分组（对应 ace/modules/ai/**）。
@@ -17,7 +16,7 @@ const routes: Array<RouteRecordRaw> = [
     redirect: '/ai/minimax',
     meta: {
       title: 'route.ai',
-      icon: renderIcon(ChatbubblesOutline),
+      icon: aceIcon('\uf086'),
       sort: -9,
       // 强制保留 AI 这一层父菜单(否则只有 MiniMax 一个子路由时会被扁平化)
       alwaysShow: true,

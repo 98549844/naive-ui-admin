@@ -1,7 +1,6 @@
 import { RouteRecordRaw } from 'vue-router';
 import { Layout } from '@/router/constant';
-import { HomeOutline, PersonOutline, LeafOutline } from '@vicons/ionicons5';
-import { renderIcon } from '@/utils/index';
+import { aceIcon } from '@/utils/aceIcon';
 
 /**
  * 旧 Ace Admin 外壳的三级首页菜单（对应 ace/index.html、ace/introduction.html、ace/modules/features/index.html）。
@@ -18,7 +17,7 @@ const routes: Array<RouteRecordRaw> = [
       title: 'route.ace_index',
       isRoot: true,
       activeMenu: 'ace_index_page',
-      icon: renderIcon(HomeOutline),
+      icon: aceIcon('\uf015'),
       permissions: ['ace_index'],
       sort: -12,
     },
@@ -43,7 +42,7 @@ const routes: Array<RouteRecordRaw> = [
       title: 'route.ace_introduction',
       isRoot: true,
       activeMenu: 'ace_introduction_page',
-      icon: renderIcon(PersonOutline),
+      icon: aceIcon('\uf007'),
       permissions: ['ace_introduction'],
       sort: -11,
     },
@@ -68,7 +67,7 @@ const routes: Array<RouteRecordRaw> = [
       title: 'route.ace_features',
       isRoot: true,
       activeMenu: 'ace_features_page',
-      icon: renderIcon(LeafOutline),
+      icon: aceIcon('\uf06c'),
       permissions: ['ace_features'],
       sort: -10,
     },

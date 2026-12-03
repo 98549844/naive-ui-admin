@@ -1,7 +1,6 @@
 import { RouteRecordRaw } from 'vue-router';
 import { Layout } from '@/router/constant';
-import { BorderOuterOutlined } from '@vicons/antd';
-import { renderIcon } from '@/utils/index';
+import { aceIcon } from '@/utils/aceIcon';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -12,7 +11,7 @@ const routes: Array<RouteRecordRaw> = [
       sort: 9,
       isRoot: true,
       activeMenu: 'directive_index',
-      icon: renderIcon(BorderOuterOutlined),
+      icon: aceIcon('\uf121'),
     },
     children: [
       {

@@ -1,7 +1,6 @@
 import { RouteRecordRaw } from 'vue-router';
 import { Layout } from '@/router/constant';
-import { CalendarOutline } from '@vicons/ionicons5';
-import { renderIcon } from '@/utils/index';
+import { aceIcon } from '@/utils/aceIcon';
 
 /**
  * 旧 Ace「Calendar 6」页（ace/modules/calendar/calendar.html）。
@@ -16,7 +15,7 @@ const routes: Array<RouteRecordRaw> = [
       title: 'route.calendar',
       isRoot: true,
       activeMenu: 'calendar_page',
-      icon: renderIcon(CalendarOutline),
+      icon: aceIcon('\uf073'),
       permissions: ['calendar'],
       sort: -8,
     },
