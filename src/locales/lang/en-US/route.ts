@@ -9,6 +9,8 @@ export default {
   ai: 'AI',
   ai_minimax: 'MiniMax',
   calendar: 'Calendar',
+  elfinder: 'Elfinder',
+  files: 'Files 未开发完',
   dashboard: 'Dashboard',
   dashboard_console: 'Console',
   dashboard_workplace: 'Workplace',
