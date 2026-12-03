@@ -152,6 +152,8 @@ export const Alova = createAlova({
             }, 1000);
             Modal?.warning({
               title: '提示',
+              // 加一个类名, 供全局样式把遮罩换成登录页的木纹背景图
+              contentClass: 'ace-session-expired',
               // content 用渲染函数, 才能把每秒变化的秒数显示出来
               content: () =>
                 h('div', { style: 'line-height: 1.8' }, [
