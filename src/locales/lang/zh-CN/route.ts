@@ -11,6 +11,7 @@ export default {
   calendar: 'Calendar',
   elfinder: 'Elfinder',
   files: 'Files 未开发完',
+  gallery: 'Gallery',
   dashboard: 'Dashboard',
   dashboard_console: '主控台',
   dashboard_workplace: '工作台',
