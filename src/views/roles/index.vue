@@ -17,7 +17,7 @@
         <table class="table table-bordered table-hover">
           <thead>
             <tr>
-              <th>Role description</th>
+              <th>Role Description</th>
               <th>Role code</th>
               <th>Status</th>
               <th>Action</th>
@@ -85,9 +85,9 @@
                 </div>
 
                 <div class="form-group">
-                  <label class="control-label" for="roleName">Role Name</label>
+                  <label class="control-label" for="roleName">Role Description</label>
                   <div class="control-input">
-                    <input id="roleName" v-model="form.roleName" type="text" required placeholder="Role Name" />
+                    <input id="roleName" v-model="form.roleName" type="text" required placeholder="Role Description" />
                   </div>
                 </div>
 
@@ -129,9 +129,9 @@
                    权限开关是即时保存的，所以只有这两项变了 Submit 才可用 -->
               <div class="ace-modal-form">
                 <div class="form-group">
-                  <label class="control-label" for="editRoleName">Role description</label>
+                  <label class="control-label" for="editRoleName">Role Description</label>
                   <div class="control-input">
-                    <input id="editRoleName" v-model="editForm.roleName" type="text" placeholder="Role description" />
+                    <input id="editRoleName" v-model="editForm.roleName" type="text" placeholder="Role Description" />
                   </div>
                 </div>
                 <div class="form-group">
@@ -419,7 +419,7 @@
 
   async function submitCreate() {
     if (!form.roleCode.trim() || !form.roleName.trim()) {
-      alertDialog('Info', 'Role Code / Role Name 不能为空');
+      alertDialog('Info', 'Role Description / Role Code 不能为空');
       return;
     }
     creating.value = true;

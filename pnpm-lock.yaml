@@ -202,12 +202,18 @@ importers:
       echarts:
         specifier: ^6.1.0
         version: 6.1.0
+      editor.md:
+        specifier: ^1.5.0
+        version: 1.5.0
       element-resize-detector:
         specifier: ^1.2.4
         version: 1.2.4
       hls.js:
         specifier: ^1.7.4
         version: 1.7.4
+      jquery:
+        specifier: 2.1.4
+        version: 2.1.4
       lodash-es:
         specifier: ^4.17.21
         version: 4.17.21
@@ -2266,6 +2272,9 @@ packages:
   echarts@6.1.0:
     resolution: {integrity: sha512-q0yaFPggC9FUdsWH4blavRWFmxdrIodbkoKNAjJudAI6CA9gNPxHtV2RcZNEepZVlk4yvBYkOkbk6HIVpIyHZA==}
 
+  editor.md@1.5.0:
+    resolution: {integrity: sha512-oQBKZdXTkGogGNXV5jomogXZ2v8FNPBDbTC0NOVkicypPGr+NLKeEBfAe/gujCivkDG4Tn5yAGHCr0tsp9o44Q==}
+
   editor@1.0.0:
     resolution: {integrity: sha512-SoRmbGStwNYHgKfjOrX2L0mUvp9bUVv0uPppZSOMAntEbcFtoC3MKF5b3T6HQPXKIV+QGY3xPO3JK5it5lVkuw==}
 
@@ -2932,6 +2941,10 @@ packages:
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
+
+  jquery@2.1.4:
+    resolution: {integrity: sha512-wWR+eCq/T/Qt0NcFyM+QVho0ZVzWxFYANijmSMImXiM5mjr1aOaf4SF0eOEPc92bbK2L2vDpxw3lIszus7eO8Q==}
+    deprecated: This version is deprecated. Please upgrade to the latest version or find support at https://www.herodevs.com/support/jquery-nes or https://tuxcare.com/lp/click-jquery-support/.
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -6262,6 +6275,8 @@ snapshots:
       tslib: 2.3.0
       zrender: 6.1.0
 
+  editor.md@1.5.0: {}
+
   editor@1.0.0: {}
 
   ejs@3.1.10:
@@ -7006,6 +7021,8 @@ snapshots:
     optional: true
 
   jiti@2.7.0: {}
+
+  jquery@2.1.4: {}
 
   js-tokens@4.0.0: {}
 

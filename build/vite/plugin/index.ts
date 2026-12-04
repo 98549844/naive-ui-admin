@@ -8,6 +8,7 @@ import vueJsx from '@vitejs/plugin-vue-jsx';
 import { configHtmlPlugin } from './html';
 import { configCompressPlugin } from './compress';
 import { configVisualizerPlugin } from './visualizer';
+import { editorMdAssets } from './editorMd';
 
 export function createVitePlugins(viteEnv: ViteEnv, isBuild: boolean) {
   const { VITE_BUILD_COMPRESS, VITE_BUILD_COMPRESS_DELETE_ORIGIN_FILE } = viteEnv;
@@ -27,6 +28,9 @@ export function createVitePlugins(viteEnv: ViteEnv, isBuild: boolean) {
 
   // vite-plugin-html
   vitePlugins.push(configHtmlPlugin(viteEnv, isBuild));
+
+  // Editor.md 静态资源（来自 npm 依赖 editor.md，不再手抄旧站文件）
+  vitePlugins.push(editorMdAssets());
 
   // 体积分析，仅在 ANALYZE=true 时生效（pnpm report）
   vitePlugins.push(...configVisualizerPlugin());

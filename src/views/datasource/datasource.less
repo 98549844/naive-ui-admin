@@ -1,0 +1,222 @@
+/* 旧页 body 用的是 Open Sans（Ace 从 Google Fonts 引入），数字对齐与按钮宽度都依赖它 */
+@import url('https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700&display=swap');
+
+/**
+ * Database 页（connection / csvBackUp）共用样式。
+ * 数值取自旧页 1280 宽 computed style：page-header padding 7/0/16 + 1px dotted #e2e2e2；
+ * h1 24px #2679b5 weight 100；label 8.3333% 右对齐；input 66.6667% × 34、padding 5px 4px 6px、border 1px #d5d5d5；
+ * btn-lg padding 5px 16px 6px、font 18、5px 边框；table font 13、th #707070 700 8px padding。
+ */
+.ace-datasource {
+  font-family: 'Open Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  .page-header {
+    padding: 7px 0 16px;
+    margin: 0 0 12px;
+    border-bottom: 1px dotted #e2e2e2;
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 100;
+      line-height: 26.4px;
+      color: #2679b5;
+
+      a {
+        color: #2679b5;
+        text-decoration: none;
+      }
+    }
+  }
+
+  .form-horizontal {
+    .form-group {
+      display: flex;
+      align-items: flex-start;
+      margin: 0 0 15px;
+    }
+
+    .control-label {
+      flex: 0 0 8.3333%;
+      max-width: 8.3333%;
+      padding: 7px 0 0;
+      font-size: 14px;
+      font-weight: 400;
+      color: #393939;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .field {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  .form-control {
+    display: block;
+    width: 66.6667%;
+    height: 34px;
+    padding: 5px 4px 6px;
+    font-size: 14px;
+    line-height: 1.4285;
+    color: #555;
+    background-color: #fff;
+    border: 1px solid #d5d5d5;
+    border-radius: 0;
+    transition: none;
+    outline: none;
+
+    &:focus {
+      border-color: #f59942;
+    }
+  }
+
+  .sql-input {
+    width: 75%;
+    height: 200px;
+    resize: vertical;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    color: #fff;
+    border: 5px solid transparent;
+    border-radius: 0;
+    cursor: pointer;
+
+    .ace-fa {
+      display: inline-block;
+      width: 18px;
+      margin-right: 6px;
+      font-family: FontAwesomeLegacy, sans-serif;
+      font-weight: 400;
+      line-height: inherit;
+      text-align: center;
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+  }
+
+  .btn-lg {
+    padding: 5px 16px 6px;
+    font-size: 18px;
+    line-height: 25.2px;
+  }
+
+  .btn-sm {
+    padding: 4px 9px;
+    font-size: 13px;
+    line-height: 17.94px;
+    border-width: 4px;
+  }
+
+  .btn-xs {
+    padding: 1px 5px;
+    font-size: 12px;
+    line-height: 1.5;
+    border-width: 3px;
+  }
+
+  .btn-success {
+    background-color: #87b87f;
+    border-color: #87b87f;
+    color: #fff;
+  }
+
+  .btn-primary {
+    background-color: #428bca;
+    border-color: #428bca;
+    color: #fff;
+  }
+
+  .btn-default {
+    background-color: #abbac3;
+    border-color: #abbac3;
+    color: #fff;
+  }
+
+  .btn-danger {
+    background-color: #d15b47;
+    border-color: #d15b47;
+    color: #fff;
+  }
+
+  .table {
+    width: 100%;
+    margin: 14px 0 20px;
+    font-size: 13px;
+    border-collapse: collapse;
+    border: 1px solid #ddd;
+
+    th,
+    td {
+      padding: 8px;
+      font-size: 13px;
+      line-height: 1.4285;
+      vertical-align: middle;
+      border: 1px solid #ddd;
+    }
+
+    th {
+      font-weight: 700;
+      color: #707070;
+      text-align: left;
+      border-top-color: #707070;
+
+      .ace-fa {
+        margin-right: 4px;
+        font-family: FontAwesomeLegacy, sans-serif;
+        font-weight: 400;
+      }
+    }
+
+    td a {
+      color: #428bca;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    tbody tr:hover > td {
+      background-color: #fff8e8;
+    }
+  }
+
+  .csv-table {
+    word-break: break-all;
+  }
+}
+/* 旧页 showLoading(): artDialog 里只放一张 ajax-loader gif; 弹窗本身沿用 naive-ui 全局 dialog */
+.ace-ds-loading-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.ace-ds-loading {
+  padding: 18px 22px;
+  background: #fff;
+  border: 1px solid #999;
+
+  img {
+    display: block;
+    width: 32px;
+    height: 32px;
+  }
+}

@@ -1,0 +1,518 @@
+/* 问题单三页共用样式：数值取自旧页
+   http://localhost:8088/ace/report/list.html 与 /detail.html / newIssue.html 的 computed style */
+.ace-report {
+  font-size: 13px;
+  color: #393939;
+
+  .page-header {
+    margin-bottom: 12px;
+    padding: 7px 0 16px;
+    border-bottom: 1px dotted #e2e2e2;
+
+    h1 {
+      margin: 0 8px;
+      font-size: 24px;
+      font-weight: 100;
+      line-height: 26.4px;
+      color: #2679b5;
+
+      a {
+        color: #2679b5;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    h1 small {
+      margin-left: 6px;
+      font-size: 14px;
+      font-weight: 400;
+      color: #8089a0;
+    }
+
+    .icon-double-angle {
+      margin-right: 3px;
+      color: #aaa;
+    }
+  }
+
+  /* ---- 表格 ---- */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .table {
+    width: 100%;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+
+    th,
+    td {
+      padding: 8px;
+      border: 1px solid #ddd;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    thead tr {
+      background: linear-gradient(#f8f8f8 0, #ececec 100%) repeat-x #f2f2f2;
+    }
+
+    th {
+      border-top: 0;
+      border-bottom: 2px solid #ddd;
+      font-weight: 700;
+      color: #707070;
+    }
+
+    td {
+      color: #393939;
+      line-height: 18.5714px;
+    }
+
+    td a {
+      color: #428bca;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    tbody tr:hover > td {
+      background: #f2f9fc;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .text-muted {
+      color: #999;
+    }
+  }
+
+  /* ---- 按钮（尺寸取旧页 computed style：btn 6px 12px/14px，btn-sm 4px 9px/13px）---- */
+  .btn {
+    box-sizing: border-box;
+    display: inline-block;
+    margin: 0;
+    padding: 6px 12px;
+    border: 5px solid transparent;
+    border-radius: 0;
+    background: #fff;
+    font-size: 14px;
+    line-height: 20px;
+    color: #fff;
+    cursor: pointer;
+    text-decoration: none;
+    vertical-align: middle;
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .ace-fa {
+      margin-right: 3px;
+      font-size: 14.4px;
+    }
+  }
+
+  .btn-success {
+    border-color: #87b87f;
+    background: #87b87f;
+  }
+
+  .btn-info {
+    border-color: #6fb3e0;
+    background: #6fb3e0;
+  }
+
+  /* Ace 的 btn-default 是灰底白字（白底的是 btn-white） */
+  .btn-default {
+    border-color: #abbac3;
+    background: #abbac3;
+    color: #fff;
+  }
+
+  .btn-sm {
+    padding: 4px 9px;
+    border-width: 4px;
+    font-size: 13px;
+    line-height: 17.94px;
+
+    .ace-fa {
+      font-size: 14px;
+    }
+  }
+
+  .btn-group {
+    display: inline-flex;
+
+    .btn {
+      margin: 0 0 0 -1px;
+      padding: 3px 5px;
+      border-width: 1px;
+      border-style: solid;
+      border-color: transparent;
+      font-size: 12px;
+      line-height: 18px;
+
+      &:first-child {
+        margin-left: 0;
+      }
+    }
+
+    .btn-success {
+      border-color: #82af6f;
+      background: #87b87f;
+    }
+
+    .btn-info {
+      border-color: #61a0c8;
+      background: #6fb3e0;
+    }
+
+    .btn-danger {
+      border-color: #bb4b39;
+      background: #d15b47;
+    }
+
+    .btn-warning {
+      border-color: #e6a43b;
+      background: #f0ad4e;
+    }
+
+    .btn i {
+      font-size: 14.4px;
+    }
+  }
+
+  /* ---- 搜索 widget ---- */
+  .widget-box {
+    margin-bottom: 14px;
+    border: 1px solid #ccc;
+    border-radius: 0;
+    background: #fff;
+  }
+
+  .widget-header {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 38px;
+    padding: 0 12px;
+    background: linear-gradient(#fff 0, #eee 100%) repeat-x #f7f7f7;
+    color: #669fc7;
+  }
+
+  .widget-title {
+    display: inline;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 36px;
+    color: #669fc7;
+  }
+
+  .widget-main {
+    padding: 12px;
+  }
+
+  /* 旧页用 chosen 美化 select，这里用原生 select 对齐同一套边框/字号 */
+  .search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    .level-select {
+      box-sizing: border-box;
+      width: 121px;
+      height: 34px;
+      padding: 4px 6px;
+      border: 1px solid #d5d5d5;
+      border-radius: 0;
+      background: #fff;
+      font-size: 14px;
+      color: #858585;
+      outline: none;
+    }
+
+    .criteria-input {
+      box-sizing: border-box;
+      flex: 0 1 505px;
+      width: 505px;
+      max-width: 100%;
+      height: 34px;
+      padding: 5px 4px 6px;
+      border: 1px solid #d5d5d5;
+      border-radius: 0;
+      font-size: 14px;
+      line-height: 21px;
+      color: #858585;
+      outline: none;
+
+      &::placeholder {
+        color: #999;
+      }
+    }
+
+    .search-summary {
+      margin-left: 8px;
+      color: #666;
+      font-size: 13px;
+    }
+  }
+
+  /* ---- 明细页 ---- */
+  .detail-meta {
+    margin: 4px 0 12px;
+    color: #777;
+    font-size: 13px;
+
+    b {
+      color: #333;
+    }
+
+    .ace-fa {
+      margin-right: 2px;
+    }
+  }
+
+  .field-chip {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 3px;
+    background: #fff;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 22px;
+    color: #6b7280;
+    vertical-align: middle;
+  }
+
+  .report-content-static {
+    min-height: 480px;
+    padding: 24px 36px;
+    border: 1px solid #d8d8d8;
+    background: #fff;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #333;
+    word-wrap: break-word;
+    overflow-x: auto;
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      margin-top: 18px;
+      margin-bottom: 10px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    h1 {
+      padding-bottom: 8px;
+      border-bottom: 1px solid #eee;
+      font-size: 24px;
+    }
+
+    h2 {
+      padding-bottom: 6px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 20px;
+    }
+
+    h3 {
+      font-size: 17px;
+    }
+
+    p {
+      margin: 8px 0;
+    }
+
+    code {
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: #f6f6f6;
+      font-size: 13px;
+      color: #c7254e;
+    }
+
+    pre {
+      padding: 14px 18px;
+      border-radius: 5px;
+      background: #2d2d2d;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #f8f8f2;
+      overflow-x: auto;
+    }
+
+    pre code {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+    }
+
+    blockquote {
+      margin: 12px 0;
+      padding-left: 14px;
+      border-left: 4px solid #ccc;
+      color: #555;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    ul,
+    ol {
+      margin: 8px 0;
+      padding-left: 28px;
+    }
+
+    table {
+      margin: 12px 0;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 6px 12px;
+      border: 1px solid #ddd;
+    }
+
+    th {
+      background: #f7f7f7;
+    }
+
+    &.empty {
+      text-align: center;
+      font-style: italic;
+      color: #999;
+    }
+  }
+
+  /* ---- 表单（旧页 col-sm-1 label + col-sm-10 输入）---- */
+  .form-horizontal {
+    .form-group {
+      display: flex;
+      align-items: flex-start;
+      margin: 0 0 15px;
+
+      .control-label {
+        box-sizing: border-box;
+        flex: 0 0 8.3333%;
+        padding-top: 7px;
+        padding-right: 12px;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 21px;
+        color: #393939;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .control-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 0 12px;
+
+        input,
+        select {
+          box-sizing: border-box;
+          height: 32px;
+          padding: 5px 4px 6px;
+          border: 1px solid #d5d5d5;
+          border-radius: 0;
+          background: #fff;
+          font-size: 14px;
+          line-height: 21px;
+          color: #858585;
+          outline: none;
+        }
+
+        input {
+          width: 100%;
+        }
+
+        select {
+          width: 190px;
+        }
+      }
+    }
+  }
+
+  /* Editor MD 面板：旧页 accordion + panel */
+  .editor-panel {
+    margin-bottom: 18px;
+    border: 1px solid #ddd;
+    border-radius: 0;
+    background: #fff;
+
+    .panel-heading {
+      padding: 0 12px;
+      border-bottom: 1px solid #ddd;
+      background: linear-gradient(#fff 0, #f1f1f1 100%) repeat-x #f5f5f5;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 38px;
+      color: #669fc7;
+
+      .ace-fa {
+        margin-right: 4px;
+        color: #999;
+      }
+
+      small {
+        margin-left: 4px;
+        font-size: 12px;
+        color: #999;
+      }
+    }
+
+    .panel-body {
+      padding: 10px;
+    }
+  }
+
+  .wizard-actions {
+    padding: 12px 0 0;
+  }
+
+  .read-mode-tip {
+    padding: 6px 0;
+    font-weight: bold;
+    color: darkgreen;
+  }
+
+  .mde-loading {
+    padding: 20px;
+    color: #999;
+  }
+
+  /* 旧页 Operation 列的按钮组是 hidden-sm hidden-xs（<992px 不显示，只留空单元格） */
+  @media (max-width: 991px) {
+    .table .op-group {
+      display: none;
+    }
+  }
+}
