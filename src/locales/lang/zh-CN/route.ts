@@ -12,6 +12,8 @@ export default {
   elfinder: 'Elfinder',
   files: 'Files 未开发完',
   gallery: 'Gallery',
+  media: 'Media',
+  pdf: 'PDF',
   dashboard: 'Dashboard',
   dashboard_console: '主控台',
   dashboard_workplace: '工作台',

@@ -46,7 +46,8 @@ export function createRouterGuards(router: Router) {
       if (to.path) {
         redirectData.query = {
           ...redirectData.query,
-          redirect: to.path,
+          // 用 fullPath 保留 query(如 /media/play?playId=xxx)，否则登录后回不到原视频
+          redirect: to.fullPath,
         };
       }
       next(redirectData);
@@ -73,9 +74,10 @@ export function createRouterGuards(router: Router) {
       router.addRoute(ErrorPageRoute as unknown as RouteRecordRaw);
     }
 
-    const redirectPath = (from.query.redirect || to.path) as string;
+    const redirectPath = (from.query.redirect || to.fullPath) as string;
     const redirect = decodeURIComponent(redirectPath);
-    const nextData = to.path === redirect ? { ...to, replace: true } : { path: redirect };
+    // fullPath 带 query，等值时复用 to 对象；否则用字符串跳转，{path} 形式不会解析 query
+    const nextData = to.fullPath === redirect ? { ...to, replace: true } : redirect;
     asyncRouteStore.setDynamicRouteAdded(true);
     next(nextData);
     Loading && Loading.finish();
