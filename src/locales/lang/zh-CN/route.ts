@@ -14,6 +14,7 @@ export default {
   gallery: 'Gallery',
   media: 'Media',
   pdf: 'PDF',
+  qrcode: 'QRCode',
   dashboard: 'Dashboard',
   dashboard_console: '主控台',
   dashboard_workplace: '工作台',
