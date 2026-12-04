@@ -22,6 +22,8 @@ export default {
   datasource: 'Database',
   datasource_connection: 'Connection',
   datasource_csv: 'Csv Backup',
+  websocket: 'WebSocket',
+  websocket_im: 'Ace IM',
   users: '用户管理',
   users_list: '用户列表',
   roles_list: '角色列表',
