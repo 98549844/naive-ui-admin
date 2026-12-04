@@ -13,7 +13,8 @@ export interface GalleryItem {
 
 /** 分页取图：ADMIN 拿全部，普通用户只拿自己的（后端按角色判断） */
 export function getGalleryImages(page: number) {
-  return Alova.Get<GalleryItem[]>(`/naive/gallery/list?page=${page}`);
+  // cacheFor: 0 关掉 GET 内存缓存：上传/旋转/删除后必须拿到最新列表，否则图墙不刷新
+  return Alova.Get<GalleryItem[]>(`/naive/gallery/list?page=${page}`, { cacheFor: 0 });
 }
 
 /**

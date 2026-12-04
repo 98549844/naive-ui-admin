@@ -24,7 +24,7 @@
     <n-collapse class="gallery-collapse" :default-expanded-names="[]" arrow-placement="left">
       <n-collapse-item name="dropzone">
         <template #arrow="{ collapsed }">
-          <n-icon :size="14" color="#478fca">
+          <n-icon :size="18" color="#478fca">
             <i class="ace-fa">{{ collapsed ? '&#xf105;' : '&#xf107;' }}</i>
           </n-icon>
         </template>
@@ -41,6 +41,7 @@
           :accept="accept"
           :max-file-size="30 * 1024 * 1024"
           :custom-request="customUpload"
+          :on-remove="handleRemove"
           class="gallery-upload"
         >
           <n-upload-dragger>
@@ -78,34 +79,38 @@
     </div>
 
     <div class="gallery-body">
-      <ul class="ace-thumbnails">
-        <li v-for="img in displayedImages" :key="img.fileName" :class="img.owner">
-          <div class="thumb">
-            <n-image
-              :src="imageUrl(img)"
-              :width="250"
-              :height="250"
-              object-fit="cover"
-              class="thumb-image"
-            />
-            <div class="tools">
-              <a href="javascript:void(0)" title="rotate left" @click="rotate(img, 'left')">
-                <n-icon :size="15"><i class="ace-fa">&#xf0e2;</i></n-icon>
-              </a>
-              <a href="javascript:void(0)" title="rotate right" @click="rotate(img, 'right')">
-                <n-icon :size="15"><i class="ace-fa">&#xf01e;</i></n-icon>
-              </a>
-              <a :href="downloadUrl(img)" title="download">
-                <n-icon :size="15" color="#69aa46"><i class="ace-fa">&#xf019;</i></n-icon>
-              </a>
-              <a href="javascript:void(0)" title="delete" @click="remove(img)">
-                <n-icon :size="15" color="#d15b47"><i class="ace-fa">&#xf00d;</i></n-icon>
-              </a>
+      <!-- 旧页 colorbox 有左右箭头/键盘切换；naive 的 ImageGroup 原生就带箭嘴和 ←→ 键，
+           所以整面图墙放进一个 group，点任意缩略图即可前后浏览 -->
+      <n-image-group :show-toolbar="true">
+        <ul class="ace-thumbnails">
+          <li v-for="img in displayedImages" :key="img.fileName" :class="img.owner">
+            <div class="thumb">
+              <n-image
+                :src="imageUrl(img)"
+                :width="250"
+                :height="250"
+                object-fit="cover"
+                class="thumb-image"
+              />
+              <div class="tools">
+                <a href="javascript:void(0)" title="rotate left" @click="rotate(img, 'left')">
+                  <n-icon :size="15"><i class="ace-fa">&#xf0e2;</i></n-icon>
+                </a>
+                <a href="javascript:void(0)" title="rotate right" @click="rotate(img, 'right')">
+                  <n-icon :size="15"><i class="ace-fa">&#xf01e;</i></n-icon>
+                </a>
+                <a :href="downloadUrl(img)" title="download">
+                  <n-icon :size="15" color="#69aa46"><i class="ace-fa">&#xf019;</i></n-icon>
+                </a>
+                <a href="javascript:void(0)" title="delete" @click="remove(img)">
+                  <n-icon :size="15" color="#d15b47"><i class="ace-fa">&#xf00d;</i></n-icon>
+                </a>
+              </div>
             </div>
-          </div>
-          <label class="text-info">&nbsp;&nbsp;&nbsp;{{ img.owner }}</label>
-        </li>
-      </ul>
+            <label class="text-info">&nbsp;&nbsp;&nbsp;{{ img.owner }}</label>
+          </li>
+        </ul>
+      </n-image-group>
 
       <div ref="sentinel" class="load-sentinel">
         <n-spin v-if="loading" size="small" />
@@ -141,6 +146,7 @@
     NConfigProvider,
     NIcon,
     NImage,
+    NImageGroup,
     NInput,
     NInputGroup,
     NModal,
@@ -249,15 +255,37 @@
   }
 
   /** n-upload 的自定义上传：一张图一个 uuid，与旧 Dropzone 的 sending 事件一致 */
+  const uploadedUuids = new Map<string, string>();
+
   async function customUpload({ file, onFinish, onError }: any) {
+    const uuid = crypto.randomUUID().replace(/-/g, '');
     try {
-      const uuid = crypto.randomUUID().replace(/-/g, '');
       await uploadGalleryImage(file.file as File, uuid);
-      onFinish();
-      await loadPage(true);
     } catch {
       onError();
+      return;
     }
+    uploadedUuids.set(file.id, uuid);
+    // 旧页 Dropzone 上传成功后会立刻 loadImages()；刷新放在回调之前，
+    // 避免 onFinish 内部异常把图墙刷新一起吞掉
+    await loadPage(true);
+    onFinish({ file });
+  }
+
+  /** 旧页 Dropzone 的 removedfile：删掉上传列表里的一张，连带删掉服务端图片 */
+  async function handleRemove({ file }: { file: UploadFileInfo }) {
+    const uuid = uploadedUuids.get(file.id);
+    fileList.value = fileList.value.filter((item) => item.id !== file.id);
+    if (uuid) {
+      uploadedUuids.delete(file.id);
+      try {
+        await deleteGalleryImage(uuid);
+        await loadPage(true);
+      } catch {
+        // 拦截器已提示，图墙保持原样
+      }
+    }
+    return true;
   }
 
   async function rotate(img: GalleryItem, direction: 'left' | 'right') {
@@ -290,6 +318,7 @@
       await deleteAllGalleryImages();
       images.value = [];
       fileList.value = [];
+      uploadedUuids.clear();
       showDeleteAll.value = false;
     } finally {
       deletingAll.value = false;
@@ -364,34 +393,35 @@
         border-radius: 0;
       }
 
+      /* 用户要求折叠头这行文字/图标放大，便于点击（旧页 13px / 34px 高，这里放大一档） */
       :deep(.n-collapse-item__header) {
-        min-height: 34px;
-        padding: 0 10px;
+        min-height: 44px;
+        padding: 0 12px;
         background-color: #f5f5f5;
         background-image: none;
         border-radius: 3px 3px 0 0;
       }
 
       :deep(.n-collapse-item__header-main) {
-        font-size: 13px;
+        font-size: 15px;
         font-weight: 400;
-        line-height: 13px;
+        line-height: 15px;
         color: #478fca;
       }
 
       /* 旧页是 fa-angle-right / fa-angle-down 的 chevron，不是 naive 默认三角 */
       :deep(.n-collapse-item__arrow) {
         color: #478fca;
-        font-size: 14px;
+        font-size: 18px;
       }
 
       .collapse-title {
-        font-size: 13px;
+        font-size: 15px;
         color: #478fca;
 
         small {
           margin-left: 4px;
-          font-size: 9.75px;
+          font-size: 11px;
           color: #777;
         }
       }
