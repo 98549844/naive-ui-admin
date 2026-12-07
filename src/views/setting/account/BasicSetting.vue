@@ -29,8 +29,9 @@
 </template>
 
 <script lang="ts" setup>
-  import { reactive, ref } from 'vue';
+  import { onMounted, reactive, ref } from 'vue';
   import { useMessage } from 'naive-ui';
+  import { useUserStore } from '@/store/modules/user';
 
   const rules = {
     name: {
@@ -51,12 +52,45 @@
   };
   const formRef: any = ref(null);
   const message = useMessage();
+  const userStore = useUserStore();
 
   const formValue = reactive({
     name: '',
     mobile: '',
     email: '',
     address: '',
+  });
+
+  /** users 表里的 username / email / mobile / region 回填到基本设置 */
+  function fillForm(info: Record<string, any> | null | undefined) {
+    if (!info) return;
+    formValue.name = info.username || info.userAccount || '';
+    formValue.email = info.email || '';
+    formValue.mobile = info.mobile || '';
+    formValue.address = info.region || '';
+  }
+
+  onMounted(async () => {
+    const cached = userStore.getUserInfo;
+    fillForm(cached);
+    // 本地缓存可能是加字段前登录留下的（没有 mobile），再取一次最新 admin_info
+    if (!cached?.mobile) {
+      try {
+        const response = await fetch(`/naive/admin_info?t=${Date.now()}`, {
+          headers: { satoken: userStore.getToken },
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (payload?.data) {
+          userStore.setUserInfo(payload.data);
+          fillForm(payload.data);
+        }
+      } catch {
+        /* 拉取失败就保留缓存值 */
+      }
+    }
   });
 
   function formSubmit() {

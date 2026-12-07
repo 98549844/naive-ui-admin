@@ -19,7 +19,7 @@ const routes: Array<RouteRecordRaw> = [
       activeMenu: 'websocket_im',
       icon: aceIcon('\uf086'),
       permissions: ['websocket'],
-      sort: -1.3,
+      sort: -2.2,
       // 旧站是 WebSocket 父菜单 + Ace IM 子菜单，强制保留这一层（否则单子路由会被扁平化成一个 Ace IM）
       alwaysShow: true,
     },

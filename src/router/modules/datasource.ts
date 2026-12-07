@@ -19,7 +19,7 @@ const routes: Array<RouteRecordRaw> = [
       activeMenu: 'datasource_connection',
       icon: aceIcon('\uf1c0'),
       permissions: ['datasource'],
-      sort: -1.5,
+      sort: -2.4,
     },
     children: [
       {

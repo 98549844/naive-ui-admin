@@ -17,7 +17,7 @@ const routes: Array<RouteRecordRaw> = [
       activeMenu: 'users_list',
       icon: aceIcon('\uf0c0'),
       permissions: ['users'],
-      sort: -1,
+      sort: -2.8,
     },
     children: [
       {

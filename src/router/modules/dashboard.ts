@@ -14,7 +14,7 @@ const routes: Array<RouteRecordRaw> = [
       title: 'route.dashboard',
       icon: aceIcon('\uf0e4'),
       permissions: ['dashboard_console', 'dashboard_console', 'dashboard_workplace'],
-      sort: 0,
+      sort: -1.6,
     },
     children: [
       {

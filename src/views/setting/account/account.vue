@@ -3,6 +3,7 @@
     <n-grid :x-gap="24">
       <n-grid-item span="6">
         <n-card :bordered="false" size="small" class="proCard">
+          <AvatarCard />
           <n-thing
             class="thing-cell"
             v-for="item in typeTabList"
@@ -28,6 +29,7 @@
 import { reactive } from 'vue';
 import BasicSetting from './BasicSetting.vue';
 import SafetySetting from './SafetySetting.vue';
+import AvatarCard from './AvatarCard.vue';
 
 const typeTabList = [
   {

@@ -18,7 +18,7 @@ const routes: Array<RouteRecordRaw> = [
       activeMenu: 'qrcode_page',
       icon: aceIcon('\uf029'),
       permissions: ['qrcode'],
-      sort: -2,
+      sort: -1.8,
     },
     children: [
       {

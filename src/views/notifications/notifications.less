@@ -1,0 +1,72 @@
+/* ==================================================================
+   Notifications（旧 ace/modules/notifications/*.html）页面样式。
+   数值全部取自旧页 http://localhost:8088/ace/polling.html 与
+   /ace/ssePolling.html 的 computed style，不额外加自定义视觉。
+   ================================================================== */
+
+.ace-notifications {
+  .page-header {
+    margin: 0 0 12px;
+    padding: 7px 0 16px;
+    border-bottom: 1px dotted #e2e2e2;
+
+    h1 {
+      margin: 0 8px;
+      font-size: 24px;
+      font-weight: 100;
+      line-height: 26.4px;
+      color: #2679b5;
+    }
+  }
+
+  /* 旧页用 bootstrap 的 .row > .col-xs-12 包正文 */
+  .row {
+    margin: 0 -12px;
+  }
+
+  .col-xs-12 {
+    padding: 0 12px;
+  }
+
+  /* <strong><h3 id="data|message"> 逐行追加，旧页 h3 是 22px / 1.1 */
+  #data,
+  #message {
+    margin: 20px 0 10px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 24.2px;
+    color: #393939;
+    word-break: break-all;
+  }
+
+  /* 旧页按钮：Ace Admin 的 .btn.btn-bold.btn-danger（上/左/右 5px、下 2px 同色边框） */
+  .btn-danger {
+    box-sizing: border-box;
+    display: inline-block;
+    margin: 0;
+    padding: 6px 12px;
+    border: 5px solid #d15b47;
+    border-bottom-width: 2px;
+    border-radius: 0;
+    background-color: #d15b47;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+    vertical-align: middle;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      border-color: #b74635;
+      background-color: #b74635;
+    }
+
+    &:active {
+      border-color: #a3402f;
+      background-color: #a3402f;
+    }
+  }
+}

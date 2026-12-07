@@ -111,7 +111,7 @@
       <div class="layout-header-trigger layout-header-trigger-min">
         <n-dropdown trigger="hover" @select="avatarSelect" :options="avatarOptions">
           <div class="avatar">
-            <n-avatar :src="schoolboy" round />
+            <n-avatar :src="avatarSrc" :fallback-src="defaultAvatar" round />
             <n-divider vertical />
             <span>{{ username }}</span>
           </div>
@@ -153,7 +153,7 @@
   import { useLocaleStore } from '@/store/modules/locale';
   import components from './components';
   import ProjectSetting from './ProjectSetting.vue';
-  import schoolboy from '@/assets/images/schoolboy.png'
+  import defaultAvatar from '@/assets/images/default-avatar.jpg'
 
   export default defineComponent({
     name: 'PageHeader',
@@ -191,6 +191,8 @@
       };
 
       const drawerSetting = ref();
+
+      const avatarSrc = computed(() => userStore.getAvatar || defaultAvatar);
 
       const state = reactive({
         username: userStore?.info?.username ?? '',
@@ -389,7 +391,8 @@
         websiteConfig,
         handleMenuCollapsed,
         RedirectName,
-        schoolboy
+        avatarSrc,
+        defaultAvatar
       };
     },
   });

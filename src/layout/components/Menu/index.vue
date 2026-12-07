@@ -29,6 +29,7 @@
   import { useRoute, useRouter } from 'vue-router';
   import { useAsyncRouteStore } from '@/store/modules/asyncRoute';
   import { generatorMenu, generatorMenuMix } from '@/utils';
+  import { aceIcon } from '@/utils/aceIcon';
   import { useProjectSettingStore } from '@/store/modules/projectSetting';
   import { useProjectSetting } from '@/hooks/setting/useProjectSetting';
   import { useLocaleStore } from '@/store/modules/locale';
@@ -128,13 +129,33 @@
         selectedKeys.value = activeMenu ? (activeMenu as string) : (currentRoute.name as string);
       }
 
+      /**
+       * 旧站 nav-list.html 在 Functions 菜单和 Dashboard 之间有一个 ADMIN 专属的
+       * 演示用假菜单项：<i class="fa fa-cogs"></i> ------------------ （href="#"）。
+       * 它不是路由，这里作为 disabled 菜单项插到 functions 之后，点击无跳转。
+       */
+      function withAceDemoDivider(list: any[]) {
+        const index = list.findIndex((item) => item.key === 'functions');
+        if (index === -1) return list;
+        const divider = {
+          key: 'ace_demo_divider',
+          label: '------------------',
+          title: '------------------',
+          icon: aceIcon('\uf085'),
+          disabled: true,
+        };
+        return [...list.slice(0, index + 1), divider, ...list.slice(index + 1)];
+      }
+
       function updateMenu() {
         if (!settingStore.menuSetting.mixMenu) {
-          menus.value = generatorMenu(asyncRouteStore.getMenus);
+          menus.value = withAceDemoDivider(generatorMenu(asyncRouteStore.getMenus));
         } else {
           //混合菜单
           const firstRouteName: string = (currentRoute.matched[0].name as string) || '';
-          menus.value = generatorMenuMix(asyncRouteStore.getMenus, firstRouteName, props.location);
+          menus.value = withAceDemoDivider(
+            generatorMenuMix(asyncRouteStore.getMenus, firstRouteName, props.location)
+          );
           const activeMenu: string = currentRoute?.matched[0].meta?.activeMenu as string;
           headerMenuSelectKey.value = (activeMenu ? activeMenu : firstRouteName) || '';
         }

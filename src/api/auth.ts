@@ -27,6 +27,11 @@ export interface CurrentUser {
   username: string;
   realName: string;
   email?: string;
+  mobile?: string;
+  /** 地区，设置页「联系地址」用它回填 */
+  region?: string;
+  remark?: string;
+  gender?: string;
   /** 角色组，如 "[ADMIN]" */
   roleGroup?: string;
   /** 头像地址，可能为空串 */
