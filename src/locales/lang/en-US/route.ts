@@ -42,6 +42,7 @@ export default {
   dashboard: 'Dashboard',
   dashboard_console: 'Console',
   dashboard_workplace: 'Workplace',
+  nextdoc: 'NextDoc',
   about: 'About',
   comp: 'Components',
   comp_table: 'Table',

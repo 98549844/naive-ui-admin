@@ -278,14 +278,19 @@
                 <span class="text-center text-lx">系统管理</span>
               </div>
             </n-card>
-            <n-card size="small" class="cursor-pointer project-card-item" hoverable>
+            <n-card
+              size="small"
+              class="cursor-pointer project-card-item"
+              hoverable
+              @click="goNextDoc"
+            >
               <div class="flex flex-col justify-center text-gray-500">
                 <span class="text-center">
-                  <n-icon size="30" color="">
-                    <DashboardOutlined />
+                  <n-icon size="30" color="#4f46e5">
+                    <FileTextOutlined />
                   </n-icon>
                 </span>
-                <span class="text-center text-lx">主控台</span>
+                <span class="text-center text-lx">API 文档</span>
               </div>
             </n-card>
           </div>
@@ -303,17 +308,25 @@
 </script>
 
 <script lang="ts" setup>
+  import { useRouter } from 'vue-router';
   import schoolboy from '@/assets/images/schoolboy.png';
   import {
     GithubOutlined,
     DashboardOutlined,
     ProfileOutlined,
     FileProtectOutlined,
+    FileTextOutlined,
     SettingOutlined,
     ApartmentOutlined,
     Html5Outlined,
   } from '@vicons/antd';
   import { LogoVue, LogoAngular, LogoReact, LogoJavascript } from '@vicons/ionicons5';
+
+  const router = useRouter();
+
+  function goNextDoc() {
+    router.push({ name: 'nextdoc_index' });
+  }
 </script>
 
 <style lang="less" scoped>

@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import { RouteRecordRaw } from 'vue-router';
 import { store } from '@/store';
 import { asyncRoutes, constantRouter } from '@/router/index';
+import nextDocRoutes from '@/router/modules/nextdoc';
 import { generateDynamicRoutes } from '@/router/generator';
 import { useProjectSetting } from '@/hooks/setting/useProjectSetting';
 
@@ -131,6 +132,17 @@ export const useAsyncRouteStore = defineStore({
         } catch (error) {
           console.log(error);
         }
+      }
+      // NextDoc 是前端内置的文档入口，不依赖后端菜单表，登录用户都可见。
+      // 位置固定在 Users 之前（PDF 之后），而不是无脑放到菜单最顶部。
+      accessedRouters = (accessedRouters || []).filter((route) => route.path !== '/nextdoc');
+      const usersIndex = accessedRouters.findIndex(
+        (route) => route.path === '/users' || route.path?.endsWith('/users')
+      );
+      if (usersIndex >= 0) {
+        accessedRouters.splice(usersIndex, 0, ...nextDocRoutes);
+      } else {
+        accessedRouters = [...nextDocRoutes, ...accessedRouters];
       }
       accessedRouters = accessedRouters.filter(routeFilter);
       this.setRouters(accessedRouters);

@@ -42,6 +42,7 @@ export default {
   dashboard: 'Dashboard',
   dashboard_console: '主控台',
   dashboard_workplace: '工作台',
+  nextdoc: 'NextDoc',
   about: '关于项目',
   comp: '组件示例',
   comp_table: '表格',
