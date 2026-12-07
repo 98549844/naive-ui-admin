@@ -121,6 +121,29 @@
     set: (val) => settingStore.setIsMobile(val),
   });
 
+  // NextDoc 自己带 API 菜单，进入时自动收起 Ace 侧栏；离开时恢复原状态。
+  // 移动端侧栏本身是抽屉，collapsed=true 会弹出来，所以移动端不做折叠。
+  const currentRoute = useRoute();
+  let collapsedBeforeNextDoc: boolean | null = null;
+  watch(
+    () => currentRoute.name,
+    (name, oldName) => {
+      if (name === 'nextdoc_index' && oldName !== 'nextdoc_index' && !isMobile.value) {
+        collapsedBeforeNextDoc = collapsed.value;
+        collapsed.value = true;
+      } else if (
+        oldName === 'nextdoc_index' &&
+        name !== 'nextdoc_index' &&
+        !isMobile.value &&
+        collapsedBeforeNextDoc !== null
+      ) {
+        collapsed.value = collapsedBeforeNextDoc;
+        collapsedBeforeNextDoc = null;
+      }
+    },
+    { immediate: true }
+  );
+
   const fixedHeader = computed(() => {
     const { fixed } = unref(headerSetting);
     return fixed ? 'absolute' : 'static';
