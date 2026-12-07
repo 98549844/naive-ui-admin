@@ -3,6 +3,10 @@
  * 资源来自 npm 依赖 `editor.md`（见 build/vite/plugin/editorMd.ts），
  * 通过 /editor-assets/ 前缀直出；jQuery 仍是旧站的 2.1.4 静态文件（editormd 依赖全局 jQuery）。
  */
+import { getAuthToken } from '@/utils/authToken';
+
+export { getAuthToken };
+
 type AnyFn = (...args: unknown[]) => unknown;
 
 declare global {
@@ -20,25 +24,6 @@ const ASSETS = {
 };
 
 let loader: Promise<void> | null = null;
-
-/** 与 utils/http/alova 一致：token 存在 localStorage/sessionStorage 的 ACCESS-TOKEN 里，请求头键名为 satoken */
-export function getAuthToken(): string {
-  for (const store of [window.localStorage, window.sessionStorage]) {
-    const raw = store.getItem('ACCESS-TOKEN');
-    if (!raw) {
-      continue;
-    }
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.value) {
-        return parsed.value;
-      }
-    } catch {
-      return raw;
-    }
-  }
-  return '';
-}
 
 function loadScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {

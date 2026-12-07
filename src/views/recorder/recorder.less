@@ -1,0 +1,205 @@
+/* ==================================================================
+   Web Recorder（旧 ace/modules/rrweb/surveillance.html + list.html）
+   数值对齐旧页 computed style：page-header、bootstrap table、ace-switch。
+   ================================================================== */
+
+.ace-recorder {
+  font-size: 13px;
+  color: #393939;
+
+  .page-header {
+    margin: 0 0 12px;
+    padding: 7px 0 16px;
+    border-bottom: 1px dotted #e2e2e2;
+
+    h1 {
+      margin: 0 8px;
+      font-size: 24px;
+      font-weight: 100;
+      line-height: 26.4px;
+      color: #2679b5;
+    }
+
+    /* 旧页 <h5 class="red2"> 提示：11.7px / #E08374 */
+    h5.red2 {
+      margin: 9px 0;
+      font-size: 11.7px;
+      font-weight: 400;
+      line-height: 12.87px;
+      color: #e08374;
+    }
+  }
+
+  .row {
+    margin: 0 -12px;
+  }
+
+  .col-xs-12 {
+    padding: 0 12px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .table {
+    width: 100%;
+    min-width: 640px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-collapse: collapse;
+    font-size: 13px;
+
+    th,
+    td {
+      padding: 8px;
+      border: 1px solid #ddd;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      border-top: 0;
+      border-bottom: 2px solid #ddd;
+      font-size: 13px;
+      font-weight: 700;
+      color: #707070;
+    }
+
+    th .ace-fa {
+      margin-right: 3px;
+      color: #999;
+    }
+
+    td {
+      color: #393939;
+    }
+
+    tbody tr:hover > td {
+      background: #f2f9fc;
+    }
+  }
+
+  .green {
+    color: #82af6f;
+  }
+
+  .red {
+    color: #d15b47;
+  }
+
+  /* ace-switch-5：YES/NO 药丸开关，和 users 页一致 */
+  .ace-switch {
+    position: relative;
+    display: inline-block;
+    width: 56px;
+    height: 24px;
+    margin-left: 4px;
+    vertical-align: middle;
+    cursor: pointer;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      box-sizing: border-box;
+      width: 56px;
+      height: 24px;
+      border-radius: 12px;
+      background: #468fcc;
+    }
+
+    .switch-yes,
+    .switch-no {
+      position: absolute;
+      top: 0;
+      width: 34px;
+      color: #fff;
+      font-size: 12px;
+      line-height: 24px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .switch-yes {
+      left: 0;
+    }
+
+    .switch-no {
+      left: 22px;
+    }
+
+    &:not(.off) .switch-no,
+    &.off .switch-yes {
+      visibility: hidden;
+    }
+
+    &::after {
+      content: 'III';
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 100%;
+      background: #fff;
+      box-shadow: 0 1px 1px 1px rgba(0, 0, 0, 0.3);
+      color: #468fcc;
+      font-size: 11px;
+      line-height: 20px;
+      text-align: center;
+      transition: right 0.15s;
+    }
+
+    &.off::before {
+      background: #9a9a9a;
+    }
+
+    &.off::after {
+      right: 34px;
+    }
+  }
+
+  /* 回放标签：旧 .label.label-sm.label-info */
+  .label-info {
+    box-sizing: border-box;
+    display: inline-block;
+    height: 18px;
+    padding: 0.2em 0.4em 0.3em;
+    border-radius: 0;
+    background-color: #3a87ad;
+    font-size: 11px;
+    line-height: 1;
+    color: #fff;
+    text-align: center;
+    vertical-align: baseline;
+    cursor: pointer;
+  }
+
+  /* 删除按钮：旧 .btn.btn-xs.btn-danger */
+  .btn-delete {
+    box-sizing: border-box;
+    display: inline-block;
+    height: 24px;
+    margin: 0;
+    padding: 3px 5px;
+    border: 1px solid #d15b47;
+    border-radius: 0;
+    background-color: #d15b47;
+    font-size: 12px;
+    line-height: 16px;
+    color: #fff;
+    cursor: pointer;
+
+    &:hover {
+      border-color: #b74635;
+      background-color: #b74635;
+    }
+  }
+
+  .rrweb-player-host {
+    width: 100%;
+    min-height: 500px;
+  }
+}

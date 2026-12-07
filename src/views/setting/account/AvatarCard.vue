@@ -5,6 +5,12 @@
       <div class="ace-thumbnail">
         <img :src="avatarSrc" :alt="displayName" @click="pickFile" />
         <div class="tools">
+          <a href="javascript:void(0);" title="向左旋转" @click="rotate('left')">
+            <i class="ace-fa">&#xf0e2;</i>
+          </a>
+          <a href="javascript:void(0);" title="向右旋转" @click="rotate('right')">
+            <i class="ace-fa">&#xf01e;</i>
+          </a>
           <a href="javascript:void(0);" title="上传新头像" @click="pickFile">
             <i class="ace-fa">&#xf0ee;</i>
           </a>
@@ -36,6 +42,7 @@
 
   const fileInput = ref<HTMLInputElement | null>(null);
   const uploading = ref(false);
+  const rotating = ref(false);
   const broken = ref(false);
 
   const avatarSrc = computed(() => {
@@ -47,8 +54,38 @@
   );
 
   function pickFile() {
-    if (uploading.value) return;
+    if (uploading.value || rotating.value) return;
     fileInput.value?.click();
+  }
+
+  /**
+   * 旧站头像旋转: GET /ace/users/avatar/rotate/{left|right}/{avatarFileName}，
+   * 后端会把原图、avatar、icon 三份一起转 90° 并换新文件名，转完再拉一次 admin_info。
+   */
+  async function rotate(direction: 'left' | 'right') {
+    if (uploading.value || rotating.value) return;
+    // avatar 是 /ace/users/avatar/get/garlam-icon-xxx.jpg，先取文件名再拆账号和 uuid
+    const fileName = (userStore.getAvatar || '').split('/').pop() || '';
+    const match = /^(.*)-(?:icon|avatar)-([0-9a-f]{6,})/i.exec(fileName);
+    if (!match) {
+      message.warning('还没有上传头像，无法旋转');
+      return;
+    }
+    const avatarFileName = `${match[1]}-avatar-${match[2]}`;
+    rotating.value = true;
+    try {
+      const response = await fetch(`/ace/users/avatar/rotate/${direction}/${avatarFileName}`, {
+        headers: { satoken: userStore.getToken },
+        credentials: 'same-origin',
+      });
+      if (!response.ok) throw new Error(`rotate -> HTTP ${response.status}`);
+      await refreshUserAvatar();
+      broken.value = false;
+    } catch {
+      message.error('头像旋转失败');
+    } finally {
+      rotating.value = false;
+    }
   }
 
   async function onFileChange(e: Event) {

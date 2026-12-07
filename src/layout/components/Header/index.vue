@@ -21,6 +21,7 @@
       <!-- 菜单收起 -->
       <div
         class="ml-1 layout-header-trigger layout-header-trigger-min"
+        v-if="!multiTabsSetting.show"
         @click="handleMenuCollapsed"
       >
         <n-icon size="18" v-if="collapsed">
@@ -174,7 +175,8 @@
       const dialog = useDialog();
       const { t } = useI18n();
       const localeStore = useLocaleStore();
-      const { navMode, navTheme, headerSetting, menuSetting, crumbsSetting } = useProjectSetting();
+      const { navMode, navTheme, headerSetting, menuSetting, crumbsSetting, multiTabsSetting } =
+        useProjectSetting();
 
       // 语言切换下拉
       const localeOptions = computed(() =>
@@ -201,6 +203,7 @@
         navTheme,
         headerSetting,
         crumbsSetting,
+        multiTabsSetting,
       });
 
       const getInverted = computed(() => {

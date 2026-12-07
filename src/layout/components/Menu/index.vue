@@ -1,4 +1,20 @@
 <template>
+  <div class="ace-sidebar-shortcuts" :class="{ 'is-collapsed': collapsed }">
+    <div class="ace-shortcuts-large">
+      <button type="button" class="ace-shortcut success"><i class="ace-fa">&#xf012;</i></button>
+      <button type="button" class="ace-shortcut info"><i class="ace-fa">&#xf040;</i></button>
+      <button type="button" class="ace-shortcut warning" @click="openRecorderDialog">
+        <i class="ace-fa">&#xf008;</i>
+      </button>
+      <button type="button" class="ace-shortcut danger"><i class="ace-fa">&#xf085;</i></button>
+    </div>
+    <div class="ace-shortcuts-mini">
+      <span class="success"></span>
+      <span class="info"></span>
+      <span class="warning"></span>
+      <span class="danger"></span>
+    </div>
+  </div>
   <NMenu
     :options="menus"
     :inverted="inverted"
@@ -12,6 +28,24 @@
     @update:value="clickMenuItem"
     @update:expanded-keys="menuExpanded"
   />
+  <!-- 录影确认框不用 useDialog：DialogProvider 关闭后偶尔残留全屏 .n-modal-body-wrapper 挡住点击 -->
+  <n-modal
+    v-model:show="recorderDialogVisible"
+    preset="dialog"
+    :type="recorderDialogType"
+    title="录影器"
+    :positive-text="recorderDialogPositiveText"
+    :negative-text="recorderDialogNegativeText"
+    :positive-button-props="recorderDialogPositiveProps"
+    @positive-click="onRecorderDialogPositive"
+  >
+    <div v-if="recorderDialogMode === 'start'">
+      <div>是否开始录制</div>
+      <div style="margin-top: 6px">录制期间, 请勿跳转其他页面 !</div>
+    </div>
+    <div v-else-if="recorderDialogMode === 'stop'">确定停止录制 ?</div>
+    <div v-else>当前账号已由系统自动录影，无需手动开启。</div>
+  </n-modal>
 </template>
 
 <script lang="ts">
@@ -31,8 +65,10 @@
   import { generatorMenu, generatorMenuMix } from '@/utils';
   import { aceIcon } from '@/utils/aceIcon';
   import { useProjectSettingStore } from '@/store/modules/projectSetting';
+  import { useUserStore } from '@/store/modules/user';
   import { useProjectSetting } from '@/hooks/setting/useProjectSetting';
   import { useLocaleStore } from '@/store/modules/locale';
+  import { useRrwebRecorder } from '@/hooks/useRrwebRecorder';
 
   export default defineComponent({
     name: 'AppMenu',
@@ -61,9 +97,27 @@
       const asyncRouteStore = useAsyncRouteStore();
       const settingStore = useProjectSettingStore();
       const localeStore = useLocaleStore();
+      const { recording, autoRecording, start: startRecording, stop: stopRecording } =
+        useRrwebRecorder();
+      const userStore = useUserStore();
       const menus = ref<any[]>([]);
       const selectedKeys = ref<string>(currentRoute.name as string);
       const headerMenuSelectKey = ref<string>('');
+
+      const recorderDialogVisible = ref(false);
+      const recorderDialogMode = ref<'start' | 'stop' | 'auto'>('start');
+      const recorderDialogType = computed(() =>
+        recorderDialogMode.value === 'stop' ? 'warning' : 'info'
+      );
+      const recorderDialogPositiveText = computed(() =>
+        recorderDialogMode.value === 'start' ? '开始' : recorderDialogMode.value === 'stop' ? '停止' : '知道了'
+      );
+      const recorderDialogNegativeText = computed(() =>
+        recorderDialogMode.value === 'auto' ? undefined : '取消'
+      );
+      const recorderDialogPositiveProps = computed(() =>
+        recorderDialogMode.value === 'start' ? { type: 'success' as const } : undefined
+      );
 
       const { navMode } = useProjectSetting();
 
@@ -192,6 +246,31 @@
         return subRouteChildren.includes(key);
       }
 
+      /**
+       * 旧站 sidebar-shortcuts 黄色录影键：开始/停止都要先弹确认框，
+       * 开始后录制当前页面行为，按 1MB 切片 POST 到 /rest/rrweb/save.html。
+       */
+      function openRecorderDialog() {
+        if (autoRecording.value) {
+          recorderDialogMode.value = 'auto';
+        } else if (recording.value) {
+          recorderDialogMode.value = 'stop';
+        } else {
+          recorderDialogMode.value = 'start';
+        }
+        recorderDialogVisible.value = true;
+      }
+
+      function onRecorderDialogPositive() {
+        if (recorderDialogMode.value === 'start') {
+          startRecording({
+            recorder: String(userStore.getUserInfo?.userAccount || 'system'),
+          });
+        } else if (recorderDialogMode.value === 'stop') {
+          stopRecording();
+        }
+      }
+
       onMounted(() => {
         updateMenu();
       });
@@ -205,7 +284,110 @@
         getSelectedKeys,
         clickMenuItem,
         menuExpanded,
+        recording,
+        openRecorderDialog,
+        recorderDialogVisible,
+        recorderDialogMode,
+        recorderDialogType,
+        recorderDialogPositiveText,
+        recorderDialogNegativeText,
+        recorderDialogPositiveProps,
+        onRecorderDialogPositive,
       };
     },
   });
 </script>
+
+<style scoped lang="less">
+  /* 复刻旧站 pb-pages/sidebar-shortcuts.html：品牌下方四个方形快捷按钮 */
+  .ace-sidebar-shortcuts {
+    min-height: 40px;
+    /* 跟随侧栏/菜单底色，深色主题下即深蓝 */
+    background-color: inherit;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .ace-shortcuts-large {
+    line-height: 37px;
+  }
+
+  .ace-shortcut {
+    display: inline-block;
+    width: 41px;
+    height: 32px;
+    margin: 0 1px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: #fff;
+    font-size: 16px;
+    line-height: 32px;
+    text-align: center;
+    vertical-align: middle;
+    cursor: pointer;
+
+    &.success {
+      background-color: #87b87f;
+    }
+
+    &.info {
+      background-color: #6fb3e0;
+    }
+
+    &.warning {
+      background-color: #ffb752;
+    }
+
+    &.danger {
+      background-color: #d15b47;
+    }
+
+    .ace-fa {
+      font-size: 16px;
+    }
+  }
+
+  .ace-shortcuts-mini {
+    display: none;
+    width: 42px;
+    margin: 0 auto;
+    padding: 2px 0;
+    font-size: 0;
+    background: transparent;
+
+    span {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin: 1px;
+      opacity: 0.85;
+
+      &.success {
+        background-color: #87b87f;
+      }
+
+      &.info {
+        background-color: #6fb3e0;
+      }
+
+      &.warning {
+        background-color: #ffb752;
+      }
+
+      &.danger {
+        background-color: #d15b47;
+      }
+    }
+  }
+
+  .ace-sidebar-shortcuts.is-collapsed {
+    .ace-shortcuts-large {
+      display: none;
+    }
+
+    .ace-shortcuts-mini {
+      display: block;
+    }
+  }
+</style>

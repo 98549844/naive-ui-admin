@@ -4,7 +4,7 @@
       v-if="
         !isMobile && isMixMenuNoneSub && (navMode === 'vertical' || navMode === 'horizontal-mix')
       "
-      show-trigger="bar"
+      :show-trigger="false"
       @collapse="collapsed = true"
       :position="fixedMenu"
       @expand="collapsed = false"
@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { ref, unref, computed, onMounted } from 'vue';
+  import { ref, unref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
   import { Logo } from './components/Logo';
   import { TabsView } from './components/TagsView';
   import { MainView } from './components/Main';
@@ -88,6 +88,8 @@
   import { useDesignSetting } from '@/hooks/setting/useDesignSetting';
   import { useRoute } from 'vue-router';
   import { useProjectSettingStore } from '@/store/modules/projectSetting';
+  import { useRrwebRecorder } from '@/hooks/useRrwebRecorder';
+  import { getMyRecordStatus } from '@/api/recorder';
 
   const { getDarkTheme } = useDesignSetting();
   const {
@@ -100,6 +102,14 @@
   } = useProjectSetting();
 
   const settingStore = useProjectSettingStore();
+
+  const { error: recorderError, start: startRecorder, dispose } = useRrwebRecorder();
+
+  watch(recorderError, (message) => {
+    if (!message) return;
+    // 布局里没有直接引入 useMessage，沿用全局 discrete API，避免必须包在 message provider 内
+    (window as any).$message?.error(message);
+  });
 
   const collapsed = ref<boolean>(false);
 
@@ -183,6 +193,23 @@
   onMounted(() => {
     checkMobileMode();
     window.addEventListener('resize', watchWidth);
+
+    // 旧站 common-script.html 的 isRecord：被管理员勾选“记录”的账号打开页面即自动录影。
+    // 这里在新前端补上同一入口；record=true 时 recorder 记为 system，与旧站一致。
+    void (async () => {
+      try {
+        if (await getMyRecordStatus()) {
+          startRecorder({ auto: true, recorder: 'system' });
+        }
+      } catch {
+        // 未登录/接口不可用时不自动录影，不影响页面使用
+      }
+    })();
+  });
+
+  onBeforeUnmount(() => {
+    window.removeEventListener('resize', watchWidth);
+    dispose();
   });
 </script>
 

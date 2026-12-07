@@ -10,6 +10,13 @@
     :style="getChangeStyle"
   >
     <div class="tabs-view-main">
+      <!-- 菜单收起/展开：由侧栏中部的灰色拖条移到标签栏左侧 -->
+      <div class="tabs-collapse" @click="toggleCollapsed">
+        <n-icon size="18" color="#515a6e">
+          <MenuUnfoldOutlined v-if="collapsed" />
+          <MenuFoldOutlined v-else />
+        </n-icon>
+      </div>
       <div ref="navWrap" class="tabs-card" :class="{ 'tabs-card-scrollable': scrollable }">
         <span
           class="tabs-card-prev"
@@ -107,6 +114,8 @@
     MinusOutlined,
     LeftOutlined,
     RightOutlined,
+    MenuFoldOutlined,
+    MenuUnfoldOutlined,
   } from '@vicons/antd';
   import { renderIcon } from '@/utils';
   import elementResizeDetectorMaker from 'element-resize-detector';
@@ -122,6 +131,8 @@
       CloseOutlined,
       LeftOutlined,
       RightOutlined,
+      MenuFoldOutlined,
+      MenuUnfoldOutlined,
       Draggable,
     },
     props: {
@@ -129,7 +140,8 @@
         type: Boolean,
       },
     },
-    setup(props) {
+    emits: ['update:collapsed'],
+    setup(props, { emit }) {
       const { getDarkTheme, getAppTheme } = useDesignSetting();
       const { navMode, headerSetting, menuSetting, multiTabsSetting, isMobile } =
         useProjectSetting();
@@ -496,10 +508,15 @@
         observer.listenTo(navWrap.value, handleResize);
       }
 
+      function toggleCollapsed() {
+        emit('update:collapsed', !props.collapsed);
+      }
+
       return {
         ...toRefs(state),
         t,
         tr,
+        toggleCollapsed,
         navWrap,
         navScroll,
         route,
@@ -539,6 +556,22 @@
       display: flex;
       max-width: 100%;
       min-width: 100%;
+
+      .tabs-collapse {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 32px;
+        flex-shrink: 0;
+        cursor: pointer;
+
+        .n-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
 
       .tabs-card {
         flex-grow: 1;
