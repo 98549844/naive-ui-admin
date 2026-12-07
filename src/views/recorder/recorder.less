@@ -159,6 +159,12 @@
     &.off::after {
       right: 34px;
     }
+
+    /* 请求进行中禁止连点，避免多个 toggle 响应乱序 */
+    &.pending {
+      opacity: 0.6;
+      pointer-events: none;
+    }
   }
 
   /* 回放标签：旧 .label.label-sm.label-info */

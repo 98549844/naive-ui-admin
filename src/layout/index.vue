@@ -104,6 +104,7 @@
   const settingStore = useProjectSettingStore();
 
   const { error: recorderError, start: startRecorder, dispose } = useRrwebRecorder();
+  let unmounted = false;
 
   watch(recorderError, (message) => {
     if (!message) return;
@@ -198,9 +199,10 @@
     // 这里在新前端补上同一入口；record=true 时 recorder 记为 system，与旧站一致。
     void (async () => {
       try {
-        if (await getMyRecordStatus()) {
-          startRecorder({ auto: true, recorder: 'system' });
-        }
+        const shouldRecord = await getMyRecordStatus();
+        // 请求返回前 layout 可能已经卸载，不能再启动一个没有宿主的 recorder
+        if (unmounted || !shouldRecord) return;
+        startRecorder({ auto: true, recorder: 'system' });
       } catch {
         // 未登录/接口不可用时不自动录影，不影响页面使用
       }
@@ -208,6 +210,7 @@
   });
 
   onBeforeUnmount(() => {
+    unmounted = true;
     window.removeEventListener('resize', watchWidth);
     dispose();
   });

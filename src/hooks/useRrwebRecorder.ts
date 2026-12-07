@@ -133,6 +133,10 @@ async function save(target: RecorderSession) {
       signal: AbortSignal.timeout(SAVE_TIMEOUT),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const body = await response.json().catch(() => null);
+    if (body && body.ok === false) {
+      throw new Error(body.message || '录影分片保存失败');
+    }
     target.serial += 1;
     target.failures = 0;
     target.retryDelay = 0;

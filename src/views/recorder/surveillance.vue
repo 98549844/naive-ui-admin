@@ -30,9 +30,10 @@
                   <span
                     v-if="user.userId !== currentUserId"
                     class="ace-switch"
-                    :class="{ off: !user.record }"
+                    :class="{ off: !user.record, pending: pendingIds.includes(user.userId) }"
                     role="switch"
                     :aria-checked="user.record"
+                    :aria-busy="pendingIds.includes(user.userId)"
                     @click="onToggle(user)"
                   >
                     <span class="switch-yes">YES</span>
@@ -59,6 +60,7 @@
   const message = useMessage();
   const userStore = useUserStore();
   const users = ref<SurveillanceUser[]>([]);
+  const pendingIds = ref<number[]>([]);
   const currentUserId = computed(() => Number(userStore.getUserInfo?.userId || 0));
 
   async function loadUsers() {
@@ -71,11 +73,15 @@
 
   /** 旧页点开关 -> GET /rest/rrweb/updateIsRecord -> 用返回的布尔值更新这一行 */
   async function onToggle(user: SurveillanceUser) {
+    if (pendingIds.value.includes(user.userId)) return;
+    pendingIds.value = [...pendingIds.value, user.userId];
     try {
       const record = await toggleUserRecord(user.userId);
       user.record = record;
     } catch {
       message.error('切换记录状态失败');
+    } finally {
+      pendingIds.value = pendingIds.value.filter((id) => id !== user.userId);
     }
   }
 

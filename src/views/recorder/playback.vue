@@ -39,7 +39,12 @@
                 </td>
                 <td>{{ item.recorder }}</td>
                 <td>
-                  <button class="btn-delete" title="删除" @click="confirmDelete(item)">
+                  <button
+                    v-if="userStore.isAdmin"
+                    class="btn-delete"
+                    title="删除"
+                    @click="confirmDelete(item)"
+                  >
                     <i class="ace-fa">&#xf014;</i>
                   </button>
                 </td>
@@ -67,19 +72,47 @@
       </div>
       <div v-show="!loading" ref="playerEl" class="rrweb-player-host" style="width: 100%; min-height: 656px"></div>
     </n-modal>
+
+    <div v-if="deleteShow" class="ace-confirm-mask" @click.self="cancelDelete">
+      <div class="ace-confirm-dialog" role="dialog" aria-modal="true" aria-label="删除">
+        <div class="ace-confirm-header">
+          <span class="ace-confirm-icon">!</span>
+          <span class="ace-confirm-title">删除</span>
+          <button type="button" class="ace-confirm-close" :disabled="deleting" @click="cancelDelete">
+            ×
+          </button>
+        </div>
+        <div class="ace-confirm-content">确定删除影片 ?</div>
+        <div class="ace-confirm-actions">
+          <button type="button" class="ace-confirm-btn" :disabled="deleting" @click="cancelDelete">
+            取消
+          </button>
+          <button
+            type="button"
+            class="ace-confirm-btn ace-confirm-btn-danger"
+            :disabled="deleting"
+            @click="doDelete"
+          >
+            {{ deleting ? '删除中…' : '确定' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-  import { nextTick, onBeforeUnmount, ref } from 'vue';  import { useDialog, useMessage } from 'naive-ui';
+  import { nextTick, onBeforeUnmount, ref } from 'vue';
+  import { useMessage } from 'naive-ui';
   import rrwebPlayer from 'rrweb-player';
   import 'rrweb-player/dist/style.css';
+  import { useUserStore } from '@/store/modules/user';
   import { deletePlayback, fetchPlaybackEvents, getPlaybackEvents, type PlaybackEvent } from '@/api/recorder';
 
   defineOptions({ name: 'RecorderPlayback' });
 
   const message = useMessage();
-  const dialog = useDialog();
+  const userStore = useUserStore();
 
   const events = ref<PlaybackEvent[]>([]);
   const showPlayer = ref(false);
@@ -88,6 +121,10 @@
   let player: any = null;
   let requestSeq = 0;
   let requestController: AbortController | null = null;
+
+  const deleteShow = ref(false);
+  const deleteTarget = ref<PlaybackEvent | null>(null);
+  const deleting = ref(false);
 
   async function loadEvents() {
     try {
@@ -159,26 +196,36 @@
     if (playerEl.value) playerEl.value.innerHTML = '';
   }
 
-  /** 旧页 artDialog 二次确认「确定删除影片 ?」，删除成功整页刷新 */
+  /** 旧页 artDialog 二次确认「确定删除影片 ?」，删除成功重新加载列表 */
   function confirmDelete(item: PlaybackEvent) {
-    dialog.warning({
-      title: '删除',
-      content: '确定删除影片 ?',
-      positiveText: '确定',
-      negativeText: '取消',
-      onPositiveClick: async () => {
-        try {
-          const ok = await deletePlayback(item.uuid);
-          if (ok) {
-            await loadEvents();
-          } else {
-            message.error('删除失败');
-          }
-        } catch {
-          message.error('删除失败');
-        }
-      },
-    });
+    deleteTarget.value = item;
+    deleteShow.value = true;
+  }
+
+  function cancelDelete() {
+    if (deleting.value) return;
+    deleteShow.value = false;
+    deleteTarget.value = null;
+  }
+
+  async function doDelete() {
+    const target = deleteTarget.value;
+    if (!target || deleting.value) return;
+    deleting.value = true;
+    try {
+      const ok = await deletePlayback(target.uuid);
+      if (!ok) {
+        message.error('删除失败');
+        return;
+      }
+      deleteShow.value = false;
+      deleteTarget.value = null;
+      await loadEvents();
+    } catch {
+      message.error('删除失败');
+    } finally {
+      deleting.value = false;
+    }
   }
 
   onBeforeUnmount(() => {
@@ -191,6 +238,109 @@
 
 <style lang="less" scoped>
   @import './recorder.less';
+
+  /* 旧页 artDialog 的删除确认；不用 Naive Modal，避免关闭动画卡住后残留全屏遮罩 */
+  .ace-confirm-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 25%);
+  }
+
+  .ace-confirm-dialog {
+    width: 420px;
+    max-width: 92vw;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 8px 30px rgb(0 0 0 / 25%);
+  }
+
+  .ace-confirm-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #f7f7f7;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .ace-confirm-icon {
+    display: inline-flex;
+    flex: 0 0 20px;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: #fff;
+    font-weight: bold;
+    background: #f0a020;
+    border-radius: 50%;
+  }
+
+  .ace-confirm-title {
+    flex: 1;
+    color: #333;
+    font-weight: bold;
+  }
+
+  .ace-confirm-close {
+    padding: 0;
+    color: #999;
+    font-size: 20px;
+    line-height: 1;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .ace-confirm-content {
+    padding: 22px 24px;
+    color: #333;
+    font-size: 14px;
+  }
+
+  .ace-confirm-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    padding: 10px 16px;
+    background: #f7f7f7;
+    border-top: 1px solid #e5e5e5;
+  }
+
+  .ace-confirm-btn {
+    min-width: 64px;
+    padding: 5px 14px;
+    color: #333;
+    font-size: 13px;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: #f2f2f2;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  .ace-confirm-btn-danger {
+    color: #fff;
+    background: #d9534f;
+    border-color: #d43f3a;
+
+    &:hover:not(:disabled) {
+      background: #c9302c;
+    }
+  }
 </style>
 
 
