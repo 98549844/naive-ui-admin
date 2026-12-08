@@ -25,24 +25,6 @@
       <div class="calendar-main">
         <div ref="calendarEl" class="calendar-canvas"></div>
       </div>
-
-      <aside class="calendar-side">
-        <div class="side-title">Draggable events</div>
-        <div ref="externalEl" class="external-events">
-          <div
-            v-for="item in externalEvents"
-            :key="item.title"
-            class="external-event"
-            :class="item.className"
-          >
-            <n-icon :size="14" class="drag-ico"><MoveOutline /></n-icon>
-            {{ item.title }}
-          </div>
-        </div>
-        <n-checkbox v-model:checked="removeAfterDrop" class="remove-check">
-          Remove after drop
-        </n-checkbox>
-      </aside>
     </div>
 
     <!-- 新建事件（样式对齐旧页 Bootstrap3 弹窗） -->
@@ -54,16 +36,18 @@
       title="New Event:"
     >
       <div class="create-range">From {{ createRange.start }} to {{ createRange.end }}</div>
-      <n-radio-group v-model:value="createForm.level" size="large" class="level-group">
-        <n-radio
-          v-for="item in levels"
-          :key="item.value"
-          :value="item.value"
-          :class="'ne-radio ne-radio-' + item.value"
-        >
-          {{ item.label }}
-        </n-radio>
-      </n-radio-group>
+      <div class="level-row">
+        <n-radio-group v-model:value="createForm.level" size="large" class="level-group">
+          <n-radio
+            v-for="item in levels"
+            :key="item.value"
+            :value="item.value"
+            :class="'ne-radio ne-radio-' + item.value"
+          >
+            {{ item.label }}
+          </n-radio>
+        </n-radio-group>
+      </div>
       <n-input
         v-model:value="createForm.event"
         class="ne-textarea"
@@ -106,16 +90,6 @@
       </template>
     </n-modal>
 
-    <!-- 拖入外部事件的提示 -->
-    <n-modal v-model:show="showDropTip" preset="card" style="width: 420px" title="External event">
-      <div>{{ dropTip }}</div>
-      <template #footer>
-        <n-space justify="end">
-          <n-button type="primary" @click="showDropTip = false">确定</n-button>
-        </n-space>
-      </template>
-    </n-modal>
-
     <!-- 未来 3 天提醒（旧页在加载当月事件时弹出的 Calendar reminder） -->
     <n-modal
       v-model:show="showReminder"
@@ -143,13 +117,13 @@
 
 <script setup lang="ts">
   import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
-  import { NButton, NCheckbox, NConfigProvider, NDatePicker, NIcon, NInput, NModal, NRadio, NRadioGroup, NSpace, useMessage } from 'naive-ui';
+  import { NButton, NConfigProvider, NDatePicker, NInput, NModal, NRadio, NRadioGroup, NSpace, useMessage } from 'naive-ui';
   import { Calendar } from '@fullcalendar/core';
   import type { EventClickArg, EventDropArg, EventInput } from '@fullcalendar/core';
   import dayGridPlugin from '@fullcalendar/daygrid';
+  import multiMonthPlugin from '@fullcalendar/multimonth';
   import timeGridPlugin from '@fullcalendar/timegrid';
-  import interactionPlugin, { Draggable } from '@fullcalendar/interaction';
-  import { MoveOutline } from '@vicons/ionicons5';
+  import interactionPlugin from '@fullcalendar/interaction';
   import {
     deleteEvent,
     dropEvent,
@@ -206,9 +180,7 @@
   const message = useMessage();
 
   const calendarEl = ref<HTMLElement | null>(null);
-  const externalEl = ref<HTMLElement | null>(null);
   let calendarApi: Calendar | null = null;
-  let externalDraggable: Draggable | null = null;
 
   // label-* 与旧页 Ace 的 label 配色一一对应
   const levels = [
@@ -217,24 +189,44 @@
     { value: 'important', label: 'important', className: 'label-important' },
     { value: 'normal', label: 'normal', className: 'label-grey' },
     { value: 'event', label: 'event', className: 'label-purple' },
+    { value: 'follow', label: 'follow', className: 'label-follow' },
   ];
 
-  const externalEvents = [
-    { title: 'My Event 1', className: 'label-grey' },
-    { title: 'My Event 2', className: 'label-success' },
-    { title: 'My Event 3', className: 'label-danger' },
-    { title: 'My Event 4', className: 'label-purple' },
-    { title: 'My Event 5', className: 'label-yellow' },
-    { title: 'My Event 6', className: 'label-pink' },
-    { title: 'My Event 7', className: 'label-info' },
-  ];
+  // 三个月视图的标题：
+  // 同年 -> "October ~ December 2026"
+  // 跨年 -> "December 2026 ~ February 2027"（年份各跟各的月份，跨年时两个年份都出现）
+  const SEASON_MONTHS = 3;
 
-  const removeAfterDrop = ref(false);
+  /**
+   * FullCalendar 的格式化回调给的是 ZonedMarker（真正的日期在 `.marker` 里），
+   * 不是 Date，所以这里统一从 marker 取。
+   */
+  type SeasonTitleMarker = { marker: Date };
+  type SeasonTitleArg = { date?: SeasonTitleMarker; start?: SeasonTitleMarker; end?: SeasonTitleMarker };
+
+  function seasonTitle(arg: SeasonTitleArg): string {
+    const startMarker = arg?.start?.marker || arg?.date?.marker;
+    if (!startMarker) return '';
+    const start = new Date(startMarker);
+    // end 是开区间（下个月 1 号），回退一天拿到真正的最后一天
+    const endMarker = arg?.end?.marker;
+    const end = endMarker
+      ? new Date(endMarker)
+      : new Date(start.getFullYear(), start.getMonth() + SEASON_MONTHS, 1);
+    if (endMarker) end.setDate(end.getDate() - 1);
+
+    const monthName = (d: Date) => new Intl.DateTimeFormat('en', { month: 'long' }).format(d);
+
+    if (start.getFullYear() === end.getFullYear()) {
+      return `${monthName(start)} ~ ${monthName(end)} ${start.getFullYear()}`;
+    }
+    return `${monthName(start)} ${start.getFullYear()} ~ ${monthName(end)} ${end.getFullYear()}`;
+  }
+
   const monthValue = ref<string | null>(null);
 
   const showCreate = ref(false);
   const showDetail = ref(false);
-  const showDropTip = ref(false);
   const showReminder = ref(false);
   const saving = ref(false);
   const editing = ref(false);
@@ -243,7 +235,6 @@
   const createForm = reactive({ event: '', level: 'info', startDate: '', endDate: '' });
   const detailForm = reactive({ event: '', id: 0 });
 
-  const dropTip = ref('');
   const reminders = ref<Array<{ date: string; events: string[] }>>([]);
 
   function classNameOf(level: string): string {
@@ -274,6 +265,8 @@
   let loadedKey = '';
   // 请求序号：快速翻月时丢弃过期响应，避免旧月份的数据盖掉新月份
   let loadSeq = 0;
+  // Season 视图需要整三个月完整展示（不给内部滚动条），用 contentHeight 动态切换
+  let seasonAutoHeight = false;
 
   function monthKey(year: number, month: number): string {
     return `${year}-${String(month).padStart(2, '0')}`;
@@ -336,6 +329,73 @@
     } catch (e) {
       message.error((e as Error).message || '加载按月事件失败');
     }
+  }
+
+  /**
+   * Season 视图（连续三个月）取数：后端 getEventsBy 本身返回「前/中/后」三个月，
+   * 所以只要按这三个月中间那个月请求一次，拿到的正好是视图上要展示的三个月。
+   */
+  async function loadSeason(startYear: number, startMonth: number, force = false) {
+    const key = `season-${startYear}-${String(startMonth).padStart(2, '0')}`;
+    if (!force && key === loadedKey) return;
+    loadedKey = key;
+    const seq = ++loadSeq;
+    let midMonth = startMonth + 1;
+    let midYear = startYear;
+    if (midMonth > 12) {
+      midMonth -= 12;
+      midYear += 1;
+    }
+    try {
+      const list = ((await getEventsByMonth(midYear, midMonth, bustFix())) || []) as CalendarEvent[];
+      if (seq !== loadSeq) return;
+      applyEvents(list);
+    } catch (e) {
+      message.error((e as Error).message || '加载日历事件失败');
+    }
+  }
+
+  /**
+   * 自定义按钮的 title 会被 FullCalendar 设成按钮文字（Season），
+   * 而内置视图按钮的 title 是「month view / week view / day view」，
+   * 这里统一成「Season view」，避免鼠标悬停提示和其余按钮不一致。
+   */
+  function syncSeasonButtonTitle() {
+    const btn = calendarApi?.el?.querySelector('.fc-seasonBtn-button') as HTMLElement | null;
+    if (btn && btn.getAttribute('title') !== 'season view') {
+      btn.setAttribute('title', 'season view');
+    }
+  }
+
+  /**
+   * Season 视图是竖排三个月、可滚动：
+   * 进入 Season 时把滚动条滚到「今天」所在的那个月。
+   */
+  function scrollSeasonToToday() {
+    const el = calendarApi?.el;
+    if (!el) return;
+    const scroller = (el.querySelector('.fc-multimonth') || el.querySelector('.fc-scroller')) as HTMLElement | null;
+    if (!scroller) return;
+    const view = calendarApi?.view;
+    if (!view) return;
+    // 今天不在当前三个月范围内就不滚（用户翻到别的季节时保持原位置）
+    const start = view.currentStart.getTime();
+    const end = view.currentEnd.getTime();
+    const now = Date.now();
+    if (now < start || now >= end) return;
+
+    const today = new Date();
+    // multiMonth 竖排：锚点是「今天所在月份」整块，而不是某一天的格子
+    const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+    const monthEl = scroller.querySelector(`.fc-multimonth-month[data-date="${key}"]`) as HTMLElement | null;
+    if (!monthEl) return;
+    const scRect = scroller.getBoundingClientRect();
+    const mRect = monthEl.getBoundingClientRect();
+    // 今天这个月已经完整在视口里（比如 Season 是「上月~下月」，三个月本来就都看得到）就不动滚动条
+    if (mRect.top >= scRect.top && mRect.bottom <= scRect.bottom) return;
+    // offsetTop 的参照物是最近的定位祖先，不一定是滚动容器，用 rect 差值算更稳
+    const delta = mRect.top - scRect.top;
+    scroller.scrollTop = Math.max(0, scroller.scrollTop + delta - 8);
   }
 
   function onMonthPick(value: string | null) {
@@ -470,14 +530,6 @@
     }
   }
 
-  function onExternalDrop(info: { dateStr: string; draggedEl: HTMLElement; allDay: boolean }) {
-    dropTip.value = `External event dropped on ${info.dateStr} (allDay: ${info.allDay})`;
-    showDropTip.value = true;
-    if (removeAfterDrop.value) {
-      info.draggedEl.parentNode?.removeChild(info.draggedEl);
-    }
-  }
-
   onMounted(() => {
     if (!calendarEl.value) return;
     const now = new Date();
@@ -486,48 +538,84 @@
     loadedKey = monthKey(now.getFullYear(), now.getMonth() + 1);
 
     calendarApi = new Calendar(calendarEl.value, {
-      plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
+      plugins: [dayGridPlugin, timeGridPlugin, multiMonthPlugin, interactionPlugin],
       initialView: 'dayGridMonth',
       contentHeight: 700,
+      // 不把行高撑满固定高度：multiMonth 会把 clientHeight 传给每个月，行会被拉成 100px 以上
+      expandRows: false,
       selectMirror: true,
       themeSystem: 'standard',
       headerToolbar: {
         left: 'prev,next today',
         center: 'title',
-        right: 'dayGridMonth,timeGridWeek,timeGridDay',
+        right: 'seasonBtn,dayGridMonth,timeGridWeek,timeGridDay',
+      },
+      // Season 用自定义按钮：切换视图后把 currentDate 设到「上个月」，
+      // 让三个月的区间以今天所在月为中间：上月 ~ 本月 ~ 下月（如 12 月进入 = November 2026 ~ January 2027）
+      customButtons: {
+        seasonBtn: {
+          text: 'season',
+          click: () => {
+            const now = new Date();
+            calendarApi?.changeView('season');
+            calendarApi?.gotoDate(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+          },
+        },
+      },
+      // 三个月视图（Season）：连续三个月，翻页一次走三个月，不会退化成整年
+      views: {
+        season: {
+          // 竖排三个月：每个月一个完整小日历，标题在月首（Season 的「三个月」观感）
+          type: 'multiMonth',
+          duration: { months: SEASON_MONTHS },
+          // 3 栏并排时每月只有 244px，事件标题全变「+n 更多」，所以竖排
+          multiMonthMaxColumns: 1,
+          // multiMonth 的每月高度 = 月宽 / aspectRatio（跟 clientHeight 无关），
+          // 默认比例下每个月被拉成 600px；调到 3 让每个月约 240px，三个月能一屏看完（略超出时会出现滚动条）
+          aspectRatio: 3,
+          titleFormat: seasonTitle,
+        },
       },
       editable: true,
-      droppable: true,
       selectable: true,
       events: [],
       select: openCreate,
       eventClick: openDetail,
       eventDrop: onEventDrop,
-      drop: onExternalDrop,
       datesSet: (arg) => {
+        // 工具栏每次重绘都会丢掉自定义 title，这里补回来
+        syncSeasonButtonTitle();
         // 点击 prev/next/today 走这里：同步月份选择器并重新按可见月份拉数据
         const year = arg.view.currentStart.getFullYear();
         const month = arg.view.currentStart.getMonth() + 1;
-        monthValue.value = `${year}-${String(month).padStart(2, '0')}`;
-        loadMonth(year, month);
+        // 自定义视图 type 用的是视图名 'season'，不是底层 'multiMonth'，两种都要认
+        const viewSpecType = (arg.view as any).viewSpec?.type;
+        const isSeason = arg.view.type === 'multiMonth' || arg.view.type === 'season' || viewSpecType === 'multiMonth';
+        // Season 下放开内容高度，让三个月整体撑开、不出现内部滚动条；离开 Season 恢复 700
+        if (isSeason !== seasonAutoHeight) {
+          seasonAutoHeight = isSeason;
+          calendarApi?.setOption('contentHeight', isSeason ? 'auto' : 700);
+        }
+        // Season 的第一个月是「上月」，月份选择器要显示中间那个月（今天所在月），不能显示成上月一号
+        const cursor = isSeason ? new Date(year, month + 1 - 1, 1) : arg.view.currentStart;
+        monthValue.value = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`;
+        if (isSeason) {
+          loadSeason(year, month);
+          // 进入/翻页后把滚动条落在「今天」所在月份（今天不在范围内时函数内部会跳过）
+          setTimeout(scrollSeasonToToday, 0);
+        } else {
+          loadMonth(year, month);
+        }
+        syncSeasonButtonTitle();
       },
     });
     calendarApi.render();
 
     // 首屏事件不依赖 datesSet，主动拉一次（同时生成未来 3 天提醒）
     loadInitialWindow();
-
-    // 外部事件拖拽（替代旧页 jQuery UI draggable）
-    if (externalEl.value) {
-      externalDraggable = new Draggable(externalEl.value, {
-        itemSelector: '.external-event',
-        eventData: (el) => ({ title: (el.innerText || '').trim() }),
-      });
-    }
   });
 
   onBeforeUnmount(() => {
-    externalDraggable?.destroy();
     calendarApi?.destroy();
   });
 </script>
