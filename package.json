@@ -45,6 +45,7 @@
     "echarts": "^6.1.0",
     "editor.md": "^1.5.0",
     "element-resize-detector": "^1.2.4",
+    "highlight.js": "^11.12.0",
     "hls.js": "^1.7.4",
     "jquery": "2.1.4",
     "lodash-es": "^4.17.21",
