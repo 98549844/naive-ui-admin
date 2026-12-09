@@ -12,6 +12,7 @@
     "serve": "pnpm run dev",
     "dev": "vite",
     "build": "vite build && esno ./build/script/postBuild.ts && pnpm run size",
+    "build:docker": "vite build --mode docker && esno ./build/script/postBuild.ts --mode docker && pnpm run size",
     "build:no-cache": "pnpm clean:cache && pnpm run build",
     "size": "node scripts/report-bundle-size.mjs dist",
     "report": "cross-env ANALYZE=true vite build && pnpm run size",

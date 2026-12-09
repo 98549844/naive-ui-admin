@@ -37,8 +37,10 @@ function createConfig(
   }
 }
 
-export function runBuildConfig() {
-  const config = getEnvConfig();
+export function runBuildConfig(mode = 'production') {
+  // 与 vite 的 mode 对齐：production 读 .env.production，其它 mode 读 .env.[mode]
+  const confFiles = ['.env', mode === 'production' ? '.env.production' : `.env.${mode}`];
+  const config = getEnvConfig('VITE_GLOB_', confFiles);
   const configFileName = getConfigFileName(config);
   createConfig({ config, configName: configFileName });
 }

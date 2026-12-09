@@ -8,10 +8,12 @@ import pkg from '../../package.json';
 export const runBuild = async () => {
   try {
     const argvList = process.argv.splice(2);
+    const modeIndex = argvList.indexOf('--mode');
+    const mode = modeIndex > -1 && argvList[modeIndex + 1] ? argvList[modeIndex + 1] : 'production';
 
     // Generate configuration file
     if (!argvList.includes('disabled-config')) {
-      await runBuildConfig();
+      await runBuildConfig(mode);
     }
 
     console.log(`✨ ${chalk.cyan(`[${pkg.name}]`)}` + ' - build successfully!');

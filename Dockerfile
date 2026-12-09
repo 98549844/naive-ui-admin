@@ -12,9 +12,9 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
-# 再拷源码构建（.env.production 中 VITE_USE_MOCK 必须为 false）
+# 再拷源码构建（使用 .env.docker，见 package.json 的 build:docker）
 COPY . .
-RUN pnpm build
+RUN pnpm build:docker
 
 # ---------- 运行阶段 ----------
 FROM nginx:alpine
