@@ -51,6 +51,19 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('@/views/permissions/index.vue'),
       },
       {
+        // 旧站 /ace/users/profile.html/{userId}，列表页铅笔按钮跳这里
+        path: 'profile/:userId',
+        name: 'users_profile',
+        meta: {
+          title: 'route.users_profile',
+          activeMenu: 'users_list',
+          permissions: ['users'],
+          hidden: true,
+          noKeepAlive: true,
+        },
+        component: () => import('@/views/users/profile.vue'),
+      },
+      {
         path: 'menu',
         name: 'menu_list',
         meta: {

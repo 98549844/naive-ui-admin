@@ -36,6 +36,7 @@ export default {
   functions_echart: 'E-chart',
   users: 'Users',
   users_list: 'User list',
+  users_profile: 'Profile',
   roles_list: 'Role list',
   permissions_list: 'Permission list',
   menu_list: 'Menu',

@@ -99,3 +99,47 @@ export function updateUsername(userAccount: string, username: string) {
     { userAccount, username }
   );
 }
+
+/* ---------------- 个人资料页（旧 ace/modules/users/profile.html） ---------------- */
+
+/** 头像文件：原图 / avatar / icon 三条同一账号前缀，页面只按 -avatar- 渲染 */
+export interface AvatarFile {
+  fileName: string;
+  ext?: string;
+}
+
+export interface UserProfileResult {
+  user: UserRow;
+  roles: RoleItem[];
+  avatars: AvatarFile[];
+  icon: string;
+  self: boolean;
+  canEditAvatar: boolean;
+}
+
+/** 资料 + 角色 + 头像列表；后端 UsersProfileNaiveController，登录用户在 /naive/** 白名单内自行校验 */
+export function getUserProfile(userId: number) {
+  return Alova.Get<UserProfileResult>(`/naive/users/profile/${userId}`, { cacheFor: 0 });
+}
+
+/** 上传头像（multipart 字段 files），返回最新头像列表 */
+export function uploadUserAvatar(userId: number, file: File) {
+  const form = new FormData();
+  form.append('files', file);
+  return Alova.Post<UserProfileResult>(`/naive/users/profile/${userId}/avatar`, form);
+}
+
+/** 旋转头像，fileName 形如 account-avatar-<uuid> */
+export function rotateUserAvatar(userId: number, direction: 'left' | 'right', fileName: string) {
+  return Alova.Get<UserProfileResult>(
+    `/naive/users/profile/${userId}/avatar/rotate/${direction}/${fileName}`,
+    { cacheFor: 0 }
+  );
+}
+
+/** 头像图片地址：二进制流走旧站出口（sa-token cookie 鉴权，失败回落到默认头像） */
+export function avatarImageUrl(fileName: string, ext?: string) {
+  // 库里的 fileName 不含扩展名, 后端按完整文件名找文件, 少了 .jpg 会拿不到图
+  const name = ext && !fileName.endsWith(ext) ? `${fileName}${ext}` : fileName;
+  return `/ace/users/avatar/get/${name}`;
+}

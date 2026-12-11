@@ -153,9 +153,9 @@
                       <i class="ace-fa bigger-120">&#xf00c;</i>
                     </button>
                     <button type="button" class="btn btn-xs btn-info">
-                      <a :href="`/ace/users/profile.html/${u.userId}`">
+                      <router-link :to="`/users/profile/${u.userId}`">
                         <i class="ace-fa bigger-120 white">&#xf040;</i>
-                      </a>
+                      </router-link>
                     </button>
                     <button
                       v-if="canDelete(u)"
